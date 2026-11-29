@@ -64,7 +64,6 @@ public class Materials {
     @Enumerated(EnumType.STRING)
     private Currency currency;
 
-//  edit produktu i zazcznij strukure przyjeciea zlecenia ;
     public Materials() {
     }
 

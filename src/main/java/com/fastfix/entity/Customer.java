@@ -1,6 +1,7 @@
 package com.fastfix.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -30,6 +31,7 @@ public class Customer {
 
     @Column(name = "customer_email")
     @Size(max = 100)
+    @Email
     private String customerEmail;
 
     @Column(name = "customer_phone_number")

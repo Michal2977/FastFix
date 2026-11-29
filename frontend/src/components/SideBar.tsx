@@ -31,14 +31,20 @@ function SideBar({logout,user,admin,manager,receptionist,technican,countAccepted
               <Link to={"/dashboard/completed-orders"}>Completed Orders: {countCompletedOrders}</Link>
               <br/>
               <Link to={"/dashboard/all-materials"}>All materials: {countAllMaterials}</Link>
+              <br/>
+              
+         
             
             </div>
           )}
           {user && (admin || manager) && (
             <div>
               <Link to={"/dashboard/add-material"}>Add new Material</Link>
+              <br/>
+              <Link to={"/dashboard/all-employees"}> All Emplyees</Link>
             </div>
           )}
+          
           {user && (admin || receptionist || manager) && (
             <div>
             

@@ -14,6 +14,10 @@ import InProgressOrders from "./pages/In-Progress-Orders";
 import CompletedOrders from "./pages/Completed-Orders";
 import AddMaterial from "./pages/Add-Material";
 import AllMaterials from "./pages/All-Materials";
+import MaterialDetails from "./pages/Material-Details";
+import UpdateMaterial from "./pages/Update-Material";
+import OrderDetails from "./pages/Order-Details";
+import AllEmplyees from "./pages/All-Employees";
 
 
 function App() {
@@ -38,6 +42,10 @@ function App() {
       <Route path="/dashboard/completed-orders" element={<CompletedOrders/>} />
       <Route path="/dashboard/add-material" element={<AddMaterial/>} />
       <Route path="/dashboard/all-materials" element={<AllMaterials/>} />
+      <Route path="/dashboard/all-materials/details/:id" element={<MaterialDetails/>} />
+      <Route path="/dashboard/all-materials/update-material/:id" element={<UpdateMaterial/>} />
+      <Route path="/dashboard/order-details/:id" element={<OrderDetails/>} />
+      <Route path="/dashboard/all-employees" element={<AllEmplyees/>} />
      </Routes>
     </BrowserRouter>
     

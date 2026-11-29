@@ -1,10 +1,15 @@
 package com.fastfix.controller;
 
 import com.fastfix.Util.Utility;
+import com.fastfix.exception.NotFoundException;
 import com.fastfix.request.RegisterAnOrderRequest;
 import com.fastfix.response.ApiResponse;
 import com.fastfix.service.Impl.DeviceIntakeImpl;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -20,33 +25,47 @@ public class DeviceIntakeController {
     }
 
     @PostMapping("/create-order")
-    public ResponseEntity<?> createAnOrder(Authentication authentication, @RequestBody RegisterAnOrderRequest request,
+    public ResponseEntity<?> createAnOrder(Authentication authentication,@Valid @RequestBody RegisterAnOrderRequest request,
                                            HttpServletRequest requests){
         try {
             String siteUrl = Utility.servletRequest(requests);
             deviceIntake.registerAnOrder(authentication.getName(),request,siteUrl);
             return ResponseEntity.ok().body(new ApiResponse("The order has been accepted"));
         }catch (Exception e){
+            e.printStackTrace();
             return ResponseEntity.internalServerError().body(new ApiResponse("Something Went Wrong Try again Later"));
         }
     }
 
+    @GetMapping("/order/{id}")
+    public ResponseEntity<?> GetOrderDetailsById(@PathVariable("id")Long id){
+        try {
+            return ResponseEntity.ok().body(deviceIntake.orderDetailsById(id));
+        }catch (NotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage()));
+        }
+    }
+
     @GetMapping("/all-orders")
-    public ResponseEntity<?> findAllIntakeOrders(){
-        return ResponseEntity.ok().body(deviceIntake.findAllIntakeOrders());
+    public ResponseEntity<?> findAllIntakeOrders(@PageableDefault(size = 10)Pageable pageable,
+                                                 @RequestParam(value = "search",required = false)String search){
+        return ResponseEntity.ok().body(deviceIntake.findAllIntakeOrders(pageable,search));
     }
 
     @GetMapping("/accepted-orders")
-    public ResponseEntity<?> findAllAcceptedOrders(){
-        return ResponseEntity.ok().body(deviceIntake.findAllAcceptedOrders());
+    public ResponseEntity<?> findAllAcceptedOrders(@PageableDefault(size = 10)Pageable pageable
+    ,@RequestParam(value = "search" ,required = false) String search){
+     return ResponseEntity.ok().body(deviceIntake.findAllAcceptedOrders(pageable,search));
     }
     @GetMapping("/in-progress-orders")
-    public ResponseEntity<?> findAllInProgressOrders(){
-        return ResponseEntity.ok().body(deviceIntake.findAllInProgressOrders());
+    public ResponseEntity<?> findAllInProgressOrders(@PageableDefault(size = 10)Pageable pageable,
+                                                     @RequestParam(value = "search",required = false)String search){
+        return ResponseEntity.ok().body(deviceIntake.findAllInProgressOrders(pageable,search));
     }
     @GetMapping("/completed-orders")
-    public ResponseEntity<?> findAllCompletedOrders(){
-        return ResponseEntity.ok().body(deviceIntake.findAllCompletedOrders());
+    public ResponseEntity<?> findAllCompletedOrders(@PageableDefault(size = 10)Pageable pageable,
+                                                    @RequestParam(value = "search",required = false)String search){
+        return ResponseEntity.ok().body(deviceIntake.findAllCompletedOrders(pageable,search));
     }
 
     @GetMapping("/count-accepted")

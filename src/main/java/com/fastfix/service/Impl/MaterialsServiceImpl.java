@@ -5,19 +5,28 @@ import com.fastfix.entity.Materials;
 import com.fastfix.entity.User;
 import com.fastfix.enums.MaterialUnit;
 import com.fastfix.exception.InvalidFileException;
+import com.fastfix.exception.NotFoundException;
 import com.fastfix.mapper.MaterialMapper;
 import com.fastfix.repository.MaterialsRepository;
 import com.fastfix.request.CreateMaterialRequest;
+import com.fastfix.request.UpdateMaterialRequest;
 import com.fastfix.service.MaterialsService;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 public class MaterialsServiceImpl implements MaterialsService {
@@ -77,9 +86,56 @@ public class MaterialsServiceImpl implements MaterialsService {
     }
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER' ,'TECHNICIAN','RECEPTIONIST')")
     @Override
-    public List<MaterialsDto> findAllMaterials(){
-        List<Materials> materials = materialsRepository.findAll();
-        return materials.stream().map(MaterialMapper :: materialsDto).toList();
+    public Page<MaterialsDto> findAllMaterials(Pageable pageable,String search){
+        if (search == null || search.isBlank()){
+            return materialsRepository.findAll(pageable).map(MaterialMapper :: materialsDto);
+        }
+        return materialsRepository.searchByName(search,pageable).map(MaterialMapper :: materialsDto);
     }
 
+
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER' ,'TECHNICIAN','RECEPTIONIST')")
+    @Override
+    public MaterialsDto getMaterialDetails(Long id) {
+        Optional<Materials> materials = materialsRepository.findById(id);
+
+        if (materials.isEmpty()){
+            throw new NotFoundException("Material not found");
+        }
+        return MaterialMapper.materialsDto(materials.get());
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @Override
+    public MaterialsDto updateMaterial(Long id, UpdateMaterialRequest request,MultipartFile file) throws IOException {
+        Materials materials = materialsRepository.getReferenceById(id);
+
+         materials.setName(request.getName());
+         materials.setDescription(request.getDescription());
+         materials.setAmount(request.getAmount());
+         materials.setPackageUnit(request.getPackageUnit());
+         materials.setPackageSize(request.getPackageSize());
+         materials.setMaterialUnit(request.getMaterialUnit());
+         materials.setPrice(request.getPrice());
+         materials.setCurrency(request.getCurrency());
+
+         if (file != null && !file.isEmpty()){
+             String fileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
+             if (fileName.contains("..")){
+                 throw new InvalidFileException("Invalid file name");
+             }
+
+             String contentType = file.getContentType();
+             if (contentType == null || !(contentType.equals("image/jpeg") || contentType.equals("image/png")
+             || contentType.equals("image/webp"))){
+                 throw new InvalidFileException("Only image files are allowed");
+             }
+             if (file.getSize() > 8 * 1024 * 1024){
+                 throw new InvalidFileException("Maximum file size is 8 MB");
+             }
+             materials.setPicture(file.getBytes());
+         }
+         materialsRepository.save(materials);
+         return MaterialMapper.materialsDto(materials);
+    }
 }

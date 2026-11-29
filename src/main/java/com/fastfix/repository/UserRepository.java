@@ -1,6 +1,9 @@
 package com.fastfix.repository;
 
+import com.fastfix.entity.DeviceIntake;
 import com.fastfix.entity.User;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,4 +27,12 @@ public interface UserRepository  extends JpaRepository<User,Long> {
     User findByVerificationToken(@Param("token") String token);
 
     boolean existsByEmail(String email);
+
+    @Query("SELECT DISTINCT u FROM User u LEFT JOIN  u.role r WHERE LOWER(u.firstName) LIKE LOWER(CONCAT('%',:search ,'%')) OR " +
+            "LOWER(u.lastName) LIKE LOWER(CONCAT('%', :search, '%'))" +
+            "OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%'))" +
+            "OR LOWER(r.role) LIKE LOWER(CONCAT('%', :search, '%'))")
+      Page<User> searchAllEmployees(@Param("search")String search, Pageable pageable);
+
+
 }

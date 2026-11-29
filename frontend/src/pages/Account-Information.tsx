@@ -119,9 +119,11 @@ function AccountInfomation(){
                 <input type="password"  placeholder="password"  autoComplete="new-password" value={newPassword}
                  onChange={(e) => setNewPassowrd(e.target.value)}/>
                  <br/>
-                 {user?.picture && (
-                <img src={`data:${user.pictureContentType};base64,${user.picture}`} width={"200px"} height={"200px"}/>
-                 )}
+                
+                 <img src= {user.picture ? `data:${user.pictureContentType};base64,${user.picture}` : "/no_image.png"}
+                 width={"200px"} height={"200px"} alt="no Image"/>
+             
+              
                
                 <br/>
                 <input type="file" accept="image/jpeg,image/png,image/webp" 

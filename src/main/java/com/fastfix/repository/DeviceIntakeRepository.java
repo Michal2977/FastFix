@@ -1,30 +1,53 @@
 package com.fastfix.repository;
 
 import com.fastfix.entity.DeviceIntake;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 @Repository
 public interface DeviceIntakeRepository extends JpaRepository<DeviceIntake,Long> {
 
 
-    @Query("SELECT d FROM DeviceIntake d JOIN FETCH d.device  ORDER BY d.createAt DESC ")
-    List<DeviceIntake> findAllWithDevice();
+    @Query(value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer c ORDER BY d.createAt DESC "
+    ,countQuery = "SELECT COUNT(d) FROM DeviceIntake d WHERE d.deviceStatus IN('ACCEPTED','IN_PROGRESS','COMPLETED')")
+    Page<DeviceIntake> findAllWithDevice(Pageable pageable);
 
-    @Query("SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer WHERE d.deviceStatus = 'ACCEPTED' " +
-            " ORDER BY d.createAt DESC ")
-    List<DeviceIntake> findAllDeviceIntakeAccepted();
+    @Query(value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer WHERE d.deviceStatus = 'ACCEPTED' " +
+            " ORDER BY d.createAt DESC ",countQuery = "SELECT COUNT(d) FROM DeviceIntake d  WHERE d.deviceStatus ='ACCEPTED'")
+    Page<DeviceIntake> findAllDeviceIntakeAccepted(Pageable pageable);
 
-    @Query("SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer WHERE d.deviceStatus = 'IN_PROGRESS'" +
-            "ORDER BY d.createAt DESC")
-    List<DeviceIntake> findAllDeviceIntakeInProgress();
+    @Query("SELECT d FROM DeviceIntake d JOIN d.customer c WHERE d.deviceStatus = 'ACCEPTED' AND " +
+            "(LOWER(c.customerFirstName) LIKE LOWER (CONCAT('%', :search , '%'))" +
+            "OR CAST (d.id AS string) = :search)")
+    Page<DeviceIntake> searchAllAcceptedOrders(@Param("search")String search,Pageable pageable);
 
-    @Query("SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer WHERE d.deviceStatus = 'COMPLETED'" +
-            "ORDER BY d.createAt DESC")
-    List<DeviceIntake> findAllDeviceIntakeCompleted();
+    @Query( value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer WHERE d.deviceStatus = 'IN_PROGRESS'" +
+            "ORDER BY d.createAt DESC",countQuery = "SELECT COUNT(d) FROM DeviceIntake d WHERE d.deviceStatus = 'IN_PROGRESS'")
+    Page<DeviceIntake> findAllDeviceIntakeInProgress(Pageable pageable);
+
+    @Query("SELECT d FROM DeviceIntake d JOIN d.customer c WHERE d.deviceStatus = 'IN_PROGRESS'" +
+            "AND (LOWER(c.customerFirstName) LIKE LOWER(CONCAT('%', :search , '%'))" +
+            "OR CAST(d.id AS string) = :search)")
+    Page<DeviceIntake> searchAllDeviceIntakeInProgress(@Param("search")String search,Pageable pageable);
+
+    @Query( value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer WHERE d.deviceStatus = 'COMPLETED'" +
+            "ORDER BY d.createAt DESC",countQuery = "SELECT COUNT(d) FROM DeviceIntake d WHERE d.deviceStatus = 'COMPLETED'")
+    Page<DeviceIntake> findAllDeviceIntakeCompleted(Pageable pageable);
+
+    @Query("SELECT d FROM DeviceIntake d JOIN d.customer c WHERE d.deviceStatus = 'COMPLETED' AND " +
+            "(LOWER(c.customerFirstName) LIKE LOWER(CONCAT('%', :search ,'%'))" +
+            "OR CAST(d.id AS string) = :search)")
+    Page<DeviceIntake> searchAllDeviceIntakeCompletedOrders(@Param("search")String search,Pageable pageable);
+
+
+    @Query("SELECT d FROM DeviceIntake d JOIN d.customer c WHERE LOWER(c.customerFirstName)" +
+            " LIKE LOWER(CONCAT('%', :search,'%'))" +
+            "OR CAST(d.id AS string) = :search OR CAST(d.deviceStatus AS string) = UPPER(:search)")
+    Page<DeviceIntake> searchAllOrders(@Param("search")String search,Pageable pageable);
 
     @Query("SELECT COUNT(d) FROM DeviceIntake d WHERE d.deviceStatus = 'ACCEPTED'")
     long countAcceptedOrders();

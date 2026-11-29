@@ -1,20 +1,27 @@
 package com.fastfix.service.Impl;
 
+import com.fastfix.dto.DeviceDto;
 import com.fastfix.dto.DeviceIntakeDto;
+import com.fastfix.dto.MaterialsDto;
 import com.fastfix.entity.*;
 import com.fastfix.enums.DeviceStatus;
+import com.fastfix.exception.NotFoundException;
 import com.fastfix.mapper.DeviceIntakeMapper;
+import com.fastfix.mapper.MaterialMapper;
 import com.fastfix.repository.CustomerRepository;
 import com.fastfix.repository.DeviceIntakeRepository;
 import com.fastfix.request.RegisterAnOrderRequest;
 import com.fastfix.service.DeviceIntakeService;
 import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 
 @Service
@@ -44,18 +51,21 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
         deviceIntake.setCreateAt(LocalDateTime.now());
         deviceIntake.setDeviceStatus(DeviceStatus.ACCEPTED);
 
-        Device device = new Device();
-        device.setDeviceType(request.getDeviceType());
-        device.setModel(request.getModel());
-        device.setSerialNumber(request.getSerialNumber());
-        device.setManufacturer(request.getManufacturer());
-        device.setAmount(request.getAmount());
-        device.setDeviceIntake(deviceIntake);
-        device.setProblemDescription(request.getProblemDescription());
-        device.setDeviceCondition(request.getDeviceCondition());
-        device.setAccessories(request.getAccessories());
+        for (DeviceDto deviceDto : request.getDevices()){
+            Device device = new Device();
+            device.setDeviceType(deviceDto.getDeviceType());
+            device.setModel(deviceDto.getModel());
+            device.setSerialNumber(deviceDto.getSerialNumber());
+            device.setManufacturer(deviceDto.getManuFacture());
+            device.setAmount(deviceDto.getAmount());
+            device.setProblemDescription(deviceDto.getProblemDescription());
+            device.setDeviceCondition(deviceDto.getDeviceCondition());
+            device.setAccessories(deviceDto.getAccessories());
 
-        deviceIntake.getDevice().add(device);
+            device.setDeviceIntake(deviceIntake);
+            deviceIntake.getDevice().add(device);
+        }
+
 
         Customer customer = new Customer();
         customer.setCustomerEmail(request.getCustomerEmail());
@@ -79,30 +89,49 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
 
     @Override
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','RECEPTIONIST','TECHNICIAN')")
-    public List<DeviceIntakeDto>  findAllIntakeOrders(){
-        List<DeviceIntake> deviceIntakes = deviceIntakeRepository.findAllWithDevice();
-        return deviceIntakes.stream().map(DeviceIntakeMapper :: deviceIntakeDto).toList();
+    public DeviceIntakeDto orderDetailsById(Long id){
+        Optional<DeviceIntake> deviceIntake = deviceIntakeRepository.findById(id);
+        if (deviceIntake.isEmpty()){
+            throw new NotFoundException("Material not found");
+        }
+        return DeviceIntakeMapper.deviceIntakeDto(deviceIntake.get());
+    }
+    @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','RECEPTIONIST','TECHNICIAN')")
+    public Page<DeviceIntakeDto>  findAllIntakeOrders(Pageable pageable,String search){
+        if (search == null || search.isBlank()){
+            return deviceIntakeRepository.findAllWithDevice(pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
+        }
+        return deviceIntakeRepository.searchAllOrders(search,pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
     }
 
     @Override
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','RECEPTIONIST','TECHNICIAN')")
-    public List<DeviceIntakeDto> findAllAcceptedOrders(){
-     List<DeviceIntake> deviceIntakesAccepted = deviceIntakeRepository.findAllDeviceIntakeAccepted();
-     return deviceIntakesAccepted.stream().map(DeviceIntakeMapper :: deviceIntakeDto).toList();
+    public Page<DeviceIntakeDto> findAllAcceptedOrders(Pageable pageable,String search){
+        if (search == null || search.isBlank()){
+            return deviceIntakeRepository.findAllDeviceIntakeAccepted(pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
+        }
+        return deviceIntakeRepository.searchAllAcceptedOrders(search,pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
+
     }
 
     @Override
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','RECEPTIONIST','TECHNICIAN')")
-    public List<DeviceIntakeDto> findAllInProgressOrders() {
-        List<DeviceIntake> deviceIntakes = deviceIntakeRepository.findAllDeviceIntakeInProgress();
-        return deviceIntakes.stream().map(DeviceIntakeMapper :: deviceIntakeDto).toList();
+    public Page<DeviceIntakeDto> findAllInProgressOrders(Pageable pageable,String search) {
+        if (search == null || search.isBlank()){
+            return deviceIntakeRepository.findAllDeviceIntakeInProgress(pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
+        }
+        return deviceIntakeRepository.searchAllDeviceIntakeInProgress(search,pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
     }
 
     @Override
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER','RECEPTIONIST','TECHNICIAN')")
-    public List<DeviceIntakeDto> findAllCompletedOrders() {
-        List<DeviceIntake> deviceIntakes = deviceIntakeRepository.findAllDeviceIntakeCompleted();
-        return deviceIntakes.stream().map(DeviceIntakeMapper :: deviceIntakeDto).toList();
+    public Page<DeviceIntakeDto> findAllCompletedOrders(Pageable pageable,String search) {
+
+        if (search == null || search.isBlank()){
+            return  deviceIntakeRepository.findAllDeviceIntakeCompleted(pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
+        }
+      return  deviceIntakeRepository.searchAllDeviceIntakeCompletedOrders(search,pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
     }
 
     @Override

@@ -3,17 +3,20 @@ package com.fastfix.service;
 import com.fastfix.dto.DeviceIntakeDto;
 import com.fastfix.request.RegisterAnOrderRequest;
 import jakarta.mail.MessagingException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
 public interface DeviceIntakeService {
     DeviceIntakeDto registerAnOrder(String email, RegisterAnOrderRequest request,String siteUrl) throws MessagingException;
-    List<DeviceIntakeDto> findAllIntakeOrders();
-    List<DeviceIntakeDto> findAllAcceptedOrders();
-    List<DeviceIntakeDto> findAllInProgressOrders();
-    List<DeviceIntakeDto> findAllCompletedOrders();
+    Page<DeviceIntakeDto>  findAllIntakeOrders(Pageable pageable,String search);
+    Page<DeviceIntakeDto> findAllAcceptedOrders(Pageable pageable,String search);
+    Page<DeviceIntakeDto> findAllInProgressOrders(Pageable pageable,String search);
+    Page<DeviceIntakeDto> findAllCompletedOrders(Pageable pageable,String search);
     long countAllAcceptedOrders();
     long countAllInProgressOrders();
     long countAllCompletedOrders();
     long countAllOrders();
+    DeviceIntakeDto orderDetailsById(Long id);
 }

@@ -24,6 +24,8 @@ function CreateOrder () {
 
      const addDevice = () => {
         setCreateOrder({...createOrder,devices : [...createOrder.devices,{
+            problemDescription: "",
+            deviceCondition: "",
             deviceType : "",
             model : "",
             serialNumber : "",
@@ -31,6 +33,12 @@ function CreateOrder () {
             manufacturer : ""
         }]});
      };
+     const removeDevice = (index : number) => {
+        setCreateOrder((prev :typeof createOrder)  => ({
+            ...prev,devices : prev.devices.filter((_ : any, i : number) => i !== index)
+        }));
+     };
+
       const getCsrfToken = () => {
         return document.cookie.split("; ").find(row => row.startsWith("XSRF-TOKEN="))?.split("=")[1];
       }
@@ -52,7 +60,9 @@ function CreateOrder () {
                 navigate("/login");
                 return;
                 }
+                console.log("ORDER:", JSON.stringify(createOrder, null, 2));
                 const text = await response.json();
+
                 if(response.ok){
                     setSuccessMessage(text.message);
                     setCreateOrder(inicialOrder());
@@ -170,6 +180,9 @@ function CreateOrder () {
             </div>
             <button className="btn btn-success" type="submit">Create Order</button>
             <button type="button" onClick={addDevice}> + Add another device</button>
+                <button type="button"onClick={() => removeDevice(createOrder.devices.length - 1)}
+              disabled={createOrder.devices.length === 1} >   - Remove last device </button>
+       
           </form>
         </div>
     )    

@@ -2,6 +2,7 @@ package com.fastfix.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,7 +30,6 @@ public class Device {
     private String serialNumber;
 
     @Column(name = "amount")
-    @Min(1)
     private int amount;
 
     @Size(max = 50)
@@ -37,11 +37,13 @@ public class Device {
     private String manufacturer;
 
     @Column(name = "problem_description",columnDefinition = "TEXT" ,nullable = false)
+    @NotBlank
     @Size(max = 1000,min = 20)
     private String problemDescription;
 
     @Column(name = "device_condition",nullable = false)
     @Size(min = 10 ,max = 150)
+    @NotBlank
     private String deviceCondition;
 
     @Column(name = "accessories")
