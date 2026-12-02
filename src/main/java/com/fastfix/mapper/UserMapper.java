@@ -17,6 +17,7 @@ public class UserMapper {
         }
         Set<RoleDto> roleDto = user.getRole().stream().map(RoleMapper :: roleDto).collect(Collectors.toSet());
 
-        return new UserDto(user.getId(),user.getFirstName(),user.getLastName(),user.getEmail(),roleDto,base64Picture);
+        return new UserDto(user.getId(),user.getFirstName(),user.getLastName(),user.getEmail(),roleDto,base64Picture,
+                user.getDeviceIntake().stream().map(DeviceIntakeMapper :: deviceIntakeDto).toList());
     }
 }

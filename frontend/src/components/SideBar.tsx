@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 
 
 function SideBar({logout,user,admin,manager,receptionist,technican,countAcceptedOrders,
-  countInProgressOrders,countCompletedOrders,countAllOrders,countAllMaterials} : any){
+  countInProgressOrders,countCompletedOrders,countAllOrders,countAllMaterials,countAllAdmins,countAllReceptionist
+,countAllManagers,countAllTechnician , countAllEmployees} : any){
     return(
          <div className="d-flex">
   <nav className="bg-dark text-white vh-100 p-3" style={{ width: "250px" }}>
@@ -41,8 +42,25 @@ function SideBar({logout,user,admin,manager,receptionist,technican,countAccepted
             <div>
               <Link to={"/dashboard/add-material"}>Add new Material</Link>
               <br/>
-              <Link to={"/dashboard/all-employees"}> All Emplyees</Link>
+              <Link to={"/dashboard/all-employees"}> All Emplyees: {countAllEmployees}</Link> 
+              <br/>
+              <p>All Admins : {countAllAdmins}</p>
+             <br/>
+            <p>All Receptionist : {countAllReceptionist}</p>
+            <br/>
+            <p>All Managers : {countAllManagers}</p>
+            <br/>
+            <p>All Technicians : {countAllTechnician}</p>
+            <br/>
+          
             </div>
+          )}
+          
+
+          {admin && (
+            <>
+    
+             </>
           )}
           
           {user && (admin || receptionist || manager) && (

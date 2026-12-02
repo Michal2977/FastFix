@@ -21,7 +21,7 @@ public class DeviceIntake {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "device_at")
+    @Column(name = "create_at")
     private LocalDateTime createAt;
 
     @Column(name = "device_status")
@@ -35,7 +35,7 @@ public class DeviceIntake {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY )
     @JoinColumn(name = "user_id")
     private User user;
 

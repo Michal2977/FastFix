@@ -14,6 +14,12 @@ function Dashboard(){
     const [countAllOrders,setCountAllOrders] = useState(0);
     const [countAllMaterials,setCountAllMaterials] = useState(0);
 
+    const [countAllAdmins,setCountAllAdmins] = useState(0);
+    const [countAllReceptionist,setCountAllReceptionist] = useState(0);
+    const [countAllManagers,setCountAllManagers] = useState(0);
+    const [countAllTechnician,setCountAllTechnician] = useState(0);   
+    const [countAllEmployees,setCountAllEmployees] = useState(0); 
+
     const [correctMessage,setCorrectMessage] = useState("");
     const [loading ,setLoading] = useState(true);
 
@@ -32,25 +38,43 @@ function Dashboard(){
 
             const data = await response.json();
             setUser(data);
-
-            const [allResponse,acceptedResponse,inProgressResponse,completedResponse,materialsResponse]= await Promise.all([
+ 
+            const [allResponse,acceptedResponse,inProgressResponse,completedResponse,
+                materialsResponse,allAdminsResponse,allReceptionistResponse,allManagersResponse,allTchnicianResponse
+            ,allEmployeesResponse]= await Promise.all([
                 fetch(`${API_URL}/api/count-all`,{credentials : "include"}),
                 fetch(`${API_URL}/api/count-accepted`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-in-progress`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-completed`,{credentials: "include"}),
-                fetch(`${API_URL}/api/count-materials`,{credentials  : "include"})
+                fetch(`${API_URL}/api/count-materials`,{credentials  : "include"}),
+                fetch(`${API_URL}/api/count-admins`,{credentials : "include"}),
+                fetch(`${API_URL}/api/counts-receptionist`,{credentials : "include"}),
+                fetch(`${API_URL}/api/counts-managers`,{credentials : "include"}),
+                fetch(`${API_URL}/api/counts-technician` ,{credentials : "include"}),
+                fetch(`${API_URL}/api/counts-employees`,{credentials : "include"})
             ])
            const all = await allResponse.json();
            const accepted = await acceptedResponse.json();
            const inProgress = await inProgressResponse.json();
            const completed = await completedResponse.json();
            const materials = await materialsResponse.json();
+           const adminCounter = await allAdminsResponse.json();
+           const receptionistCounter = await allReceptionistResponse.json();
+           const managerCounter = await allManagersResponse.json();
+           const technicianCounter = await allTchnicianResponse.json();
+           const employeesCounter = await allEmployeesResponse.json();
+          
            
            setCountAllOrders(all);
            setCountAcceptedOrders(accepted);
            setCountInProgressOrders(inProgress);
            setCountCompletedOrders(completed);
            setCountAllMaterials(materials);
+           setCountAllAdmins(adminCounter);
+           setCountAllReceptionist(receptionistCounter);
+           setCountAllManagers(managerCounter);
+           setCountAllTechnician(technicianCounter);
+           setCountAllEmployees(employeesCounter);
 
         }catch(error){
             console.log(error);
@@ -107,8 +131,10 @@ function Dashboard(){
         {loading ? <p>Loading......</p> : user ?  (
             <div>
             <SideBar logout = {logout} user= {user} admin={admin} manager={manager} receptionist={receptionist} technican={technican} countAcceptedOrders={countAcceptedOrders} countInProgressOrders={countInProgressOrders}
-             countCompletedOrders={countCompletedOrders} countAllOrders={countAllOrders} countAllMaterials={countAllMaterials}/>
-           
+             countCompletedOrders={countCompletedOrders} countAllOrders={countAllOrders} countAllMaterials={countAllMaterials}
+             countAllAdmins = {countAllAdmins} countAllReceptionist={countAllReceptionist} countAllManagers={countAllManagers}
+             countAllTechnician={countAllTechnician} countAllEmployees = {countAllEmployees} />
+ 
             </div>
         ) : (
         <>

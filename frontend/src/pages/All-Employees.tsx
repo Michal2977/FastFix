@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { API_URL } from "../../config";
 import { Search, User } from "lucide-react";
 
@@ -69,6 +69,7 @@ return(
       <th scope="col">Last Name</th>
       <th scope="col">Email</th>
       <th scope="col">Role</th>
+      <th scope="col">Actions</th>
     </tr>
   </thead>
   <tbody>
@@ -83,7 +84,7 @@ return(
       <td>{employee?.lastName ?? ""}</td>
       <td>{employee?.email ?? ""}</td>
      <td>{employee?.roleDto?.map((role : any) => role.role)}</td>
-     
+    <td><Link to={`/dashboard/all-employees/get-employee/${employee?.id}`}>Details</Link></td>
     </tr>
     ))}
   

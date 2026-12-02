@@ -8,7 +8,9 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -64,13 +66,16 @@ public class User {
     inverseJoinColumns = @JoinColumn(name = "role_id"))
     private Set<Role> role = new HashSet<>();
 
+    @OneToMany(fetch = FetchType.EAGER ,mappedBy = "user")
+    private List<DeviceIntake> deviceIntake = new ArrayList<>();
+
 
     public User() {
     }
 
     public User(String firstName, String lastName, String email, String password, byte[] picture,
                 String alternativeEmail, String verificationCode, String verificationToken, LocalDateTime createAt,
-                LocalDateTime expiresAt, Set<Role> role) {
+                LocalDateTime expiresAt, Set<Role> role,List<DeviceIntake> deviceIntake) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -82,6 +87,7 @@ public class User {
         this.createAt = createAt;
         this.expiresAt = expiresAt;
         this.role = role;
+        this.deviceIntake = deviceIntake;
     }
 
     public void createRole(Role role){

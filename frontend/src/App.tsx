@@ -18,6 +18,7 @@ import MaterialDetails from "./pages/Material-Details";
 import UpdateMaterial from "./pages/Update-Material";
 import OrderDetails from "./pages/Order-Details";
 import AllEmplyees from "./pages/All-Employees";
+import EmployeeInformation from "./pages/Employee-Information";
 
 
 function App() {
@@ -46,6 +47,8 @@ function App() {
       <Route path="/dashboard/all-materials/update-material/:id" element={<UpdateMaterial/>} />
       <Route path="/dashboard/order-details/:id" element={<OrderDetails/>} />
       <Route path="/dashboard/all-employees" element={<AllEmplyees/>} />
+      <Route path="/dashboard/all-employees/get-employee/:id" element={<EmployeeInformation/>} />
+
      </Routes>
     </BrowserRouter>
     

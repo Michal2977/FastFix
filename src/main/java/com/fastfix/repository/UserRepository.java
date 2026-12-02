@@ -31,8 +31,25 @@ public interface UserRepository  extends JpaRepository<User,Long> {
     @Query("SELECT DISTINCT u FROM User u LEFT JOIN  u.role r WHERE LOWER(u.firstName) LIKE LOWER(CONCAT('%',:search ,'%')) OR " +
             "LOWER(u.lastName) LIKE LOWER(CONCAT('%', :search, '%'))" +
             "OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%'))" +
-            "OR LOWER(r.role) LIKE LOWER(CONCAT('%', :search, '%'))")
+            "OR LOWER(r.role) LIKE LOWER(CONCAT('%', :search, '%'))" +
+            "OR LOWER(CAST(u.id AS string)) LIKE LOWER(CONCAT('%', :search , '%'))")
       Page<User> searchAllEmployees(@Param("search")String search, Pageable pageable);
+
+    @Query("SELECT COUNT(u) FROM User u ")
+    long countsAllEmployees();
+
+    @Query("SELECT COUNT(DISTINCT u) FROM User u JOIN  u.role r WHERE r.role = 'ADMIN'")
+    long countsByRoleAdmin();
+
+    @Query("SELECT COUNT(DISTINCT u) FROM User u JOIN u.role r WHERE r.role = 'MANAGER'")
+    long countsByRoleManager();
+
+    @Query("SELECT COUNT (DISTINCT u) FROM User u JOIN u.role r WHERE r.role = 'TECHNICIAN'")
+    long countByRoleTechnician();
+
+    @Query("SELECT COUNT (DISTINCT u) FROM User u JOIN u.role r WHERE r.role = 'RECEPTIONIST'")
+    long countByRoleReceptionist();
+
 
 
 }

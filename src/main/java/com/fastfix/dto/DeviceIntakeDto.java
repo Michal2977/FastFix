@@ -16,18 +16,18 @@ public class DeviceIntakeDto {
     private DeviceStatus deviceStatus;
     private List<DeviceDto> deviceDto;
     private CustomerDto customerDto;
-    private UserDto userDto;
+    private Long userID;
 
     public DeviceIntakeDto() {
     }
 
     public DeviceIntakeDto(Long id, LocalDateTime createAt, DeviceStatus deviceStatus,
-                           List<DeviceDto> deviceDto, CustomerDto customerDto, UserDto userDto) {
+                           List<DeviceDto> deviceDto, CustomerDto customerDto, Long userID) {
         this.id = id;
         this.createAt = createAt;
         this.deviceStatus = deviceStatus;
         this.deviceDto = deviceDto;
         this.customerDto = customerDto;
-        this.userDto = userDto;
+        this.userID = userID;
     }
 }
