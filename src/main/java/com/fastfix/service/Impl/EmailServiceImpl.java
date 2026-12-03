@@ -2,6 +2,7 @@ package com.fastfix.service.Impl;
 
 import com.fastfix.entity.Customer;
 import com.fastfix.entity.User;
+import com.fastfix.request.ChangeEmployeeDataRequest;
 import com.fastfix.service.EmailService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -89,4 +90,28 @@ public class EmailServiceImpl implements EmailService {
         helper.setText(htmlContext,true);
         javaMailSender.send(message);
     }
+
+    @Async
+    @Override
+    public void changeEmployeeEmail(String siteUrl, String email,User admin ,User user) throws MessagingException {
+        MimeMessage message = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message,true);
+
+        String verifyUrl = siteUrl + "/api/auth/verify?code=" + user.getVerificationCode();
+        Context context = new Context();
+        context.setVariable("email",email);
+        context.setVariable("verifyUrl",verifyUrl);
+
+        String htmlContext = templateEngine.process("email/change_employee_email.html",context);
+
+        helper.setFrom(admin.getEmail());
+        helper.setTo(email);
+        helper.setText(htmlContext,true);
+        helper.setSubject("Confirmation of email address change");
+
+        javaMailSender.send(message);
+
+
+    }
 }
+//String verifyUrl = siteUrl + "/api/auth/verify?code=" + user.getVerificationCode();

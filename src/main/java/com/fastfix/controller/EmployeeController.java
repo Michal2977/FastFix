@@ -1,14 +1,22 @@
 package com.fastfix.controller;
 
+import com.fastfix.Util.Utility;
+import com.fastfix.exception.EmailUpdateException;
+import com.fastfix.exception.InvalidFileException;
 import com.fastfix.exception.NotFoundException;
+import com.fastfix.exception.UserUpdateConflictException;
+import com.fastfix.request.ChangeEmployeeDataRequest;
 import com.fastfix.response.ApiResponse;
 import com.fastfix.service.EmployeeService;
 import com.fastfix.service.Impl.EmployeeServiceImpl;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api")
@@ -56,6 +64,29 @@ public class EmployeeController {
             return ResponseEntity.ok().body(employeeService.getUserDetails(id));
         }catch (NotFoundException e){
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse(e.getMessage()));
+        }
+    }
+
+
+    @PutMapping("/change-employee/{id}")
+    public ResponseEntity<?> changeEmployeeData(@PathVariable("id")Long id, HttpServletRequest servetRequest,
+                                                @Valid @RequestPart("request")ChangeEmployeeDataRequest request,
+                                                @RequestPart(value = "file",required = false)MultipartFile file){
+        try {
+         String siteUrl = Utility.servletRequest(servetRequest);
+         employeeService.changeEmployeeData(id,request,siteUrl,file);
+         return ResponseEntity.ok().body(new ApiResponse("Employee Data Updated Correctly"));
+        }catch (UserUpdateConflictException e){
+            return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage()));
+        }
+        catch (EmailUpdateException e){
+            return ResponseEntity.ok().body(new ApiResponse(e.getMessage()));
+        }
+        catch (InvalidFileException e){
+            return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage()));
+        }catch (Exception e){
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body(new ApiResponse("Something Went Wrong Try Again Later"));
         }
     }
 

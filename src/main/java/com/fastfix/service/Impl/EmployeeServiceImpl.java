@@ -4,27 +4,45 @@ import com.fastfix.dto.CustomerDto;
 import com.fastfix.dto.UserDto;
 import com.fastfix.entity.Customer;
 import com.fastfix.entity.User;
+import com.fastfix.exception.EmailUpdateException;
+import com.fastfix.exception.InvalidFileException;
 import com.fastfix.exception.NotFoundException;
+import com.fastfix.exception.UserUpdateConflictException;
 import com.fastfix.mapper.UserMapper;
 import com.fastfix.repository.CustomerRepository;
 import com.fastfix.repository.UserRepository;
+import com.fastfix.request.ChangeEmployeeDataRequest;
 import com.fastfix.service.EmployeeService;
+import jakarta.mail.MessagingException;
+import net.bytebuddy.utility.RandomString;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Random;
 
 @Service
 public class EmployeeServiceImpl implements EmployeeService {
 
     private final UserRepository userRepository;
+    private final BCryptPasswordEncoder passwordEncoder;
+    private final EmailServiceImpl emailService;
 
-    public EmployeeServiceImpl(UserRepository userRepository) {
+    public EmployeeServiceImpl(UserRepository userRepository, BCryptPasswordEncoder passwordEncoder, EmailServiceImpl emailService) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
 
@@ -77,5 +95,59 @@ public class EmployeeServiceImpl implements EmployeeService {
             throw new NotFoundException("User not found");
         }
         return UserMapper.userDto(user.get());
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @Override
+    public UserDto changeEmployeeData(Long id, ChangeEmployeeDataRequest request, String siteUrl
+    , MultipartFile file) throws MessagingException, IOException {
+
+        User user = userRepository.getReferenceById(id);
+
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User admin = userRepository.findByEmail(email);
+
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+
+
+
+        if (!user.getEmail().equalsIgnoreCase(request.getEmail())){
+            if (userRepository.existsByEmail(request.getEmail())){
+                throw new UserUpdateConflictException("Email already exists");
+            }
+            String randomCode = RandomString.make(65);
+            user.setVerificationCode(randomCode);
+            user.setExpiresAt(LocalDateTime.now().plusHours(24));
+            user.setAlternativeEmail(request.getEmail());
+            userRepository.save(user);
+            emailService.changeEmployeeEmail(siteUrl,request.getEmail(),admin,user);
+            throw new EmailUpdateException("We've sent a verification email to employee email address");
+        }
+
+        if (request.getPassword() != null && !request.getPassword().isBlank()){
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+
+        if (file != null && !file.isEmpty()){
+            String fileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
+            if (fileName.contains("..")){
+                throw new InvalidFileException("Invalid file name");
+            }
+            String contentType = file.getContentType();
+            if (contentType == null || !(contentType.equals("image/jpeg") || contentType.equals("image/png")
+            || contentType.equals("image/webp"))){
+                throw new InvalidFileException("Only image files are allowed");
+            }
+
+            if (file.getSize() > 8 * 1024 * 1024){
+                throw new InvalidFileException("Maximum file size is 8 MB");
+            }
+            user.setPicture(file.getBytes());
+        }
+
+        userRepository.save(user);
+        return UserMapper.userDto(user);
+
     }
 }

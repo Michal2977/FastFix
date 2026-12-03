@@ -64,7 +64,7 @@ public class SecurityConfiguration {
                                 "/api/count-all","/api/all-materials","/api/count-materials","/api/find-material/**"
                         ,"/api/order/**").
                                 hasAnyRole("ADMIN","RECEPTIONIST","MANAGER","TECHNICIAN").
-                        requestMatchers("/api/auth/create-employee").hasRole("ADMIN").
+                        requestMatchers("/api/auth/create-employee","/api/change-employee/**").hasRole("ADMIN").
                         requestMatchers("/api/auth/account-information","/api/auth/account-information/update")
                        .hasAnyRole("ADMIN","MANAGER","TECHNICIAN","RECEPTIONIST").anyRequest().authenticated())
 

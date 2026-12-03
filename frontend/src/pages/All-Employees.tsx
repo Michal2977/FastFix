@@ -84,7 +84,11 @@ return(
       <td>{employee?.lastName ?? ""}</td>
       <td>{employee?.email ?? ""}</td>
      <td>{employee?.roleDto?.map((role : any) => role.role)}</td>
-    <td><Link to={`/dashboard/all-employees/get-employee/${employee?.id}`}>Details</Link></td>
+
+    <td><Link to={`/dashboard/all-employees/get-employee/${employee?.id}`}>Details</Link>
+    <br/>
+    <Link to={`/dashboard/all-employees/update-employee/${employee?.id}`}>Change Data</Link>    
+    </td>
     </tr>
     ))}
   
