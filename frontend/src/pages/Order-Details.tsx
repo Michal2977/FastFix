@@ -11,6 +11,8 @@ function OrderDetails(){
     const navigate  = useNavigate();
     const {id} = useParams();
 
+    
+
 
     useEffect(() => {
      const getOrder = async() => {
@@ -39,6 +41,7 @@ function OrderDetails(){
      getOrder();
     },[navigate])
 
+    
     return (
         <div>
             {notFoundMessage && (
@@ -47,6 +50,7 @@ function OrderDetails(){
                 <button onClick={() => navigate("/dashboard")}> Return to dashboard </button>
                 </>
             )}
+        
          {loading ? <p>Loading...</p> : order ? (
             <>
             <label>Order</label>
@@ -72,6 +76,7 @@ function OrderDetails(){
                     <h1>Problem description: {device.problemDescription}</h1>
                     <h1>Device condition: {device.deviceCondition}</h1>
                     <h1>Accessories: {device.accessories}</h1>
+                  
               </div>
             ))}
             </>

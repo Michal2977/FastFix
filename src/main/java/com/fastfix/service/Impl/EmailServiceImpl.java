@@ -1,6 +1,7 @@
 package com.fastfix.service.Impl;
 
 import com.fastfix.entity.Customer;
+import com.fastfix.entity.DeviceIntake;
 import com.fastfix.entity.User;
 import com.fastfix.request.ChangeEmployeeDataRequest;
 import com.fastfix.service.EmailService;
@@ -113,5 +114,40 @@ public class EmailServiceImpl implements EmailService {
 
 
     }
+
+    @Override
+    @Async
+    public void startOderEmail(String email,String customerFirstName,User sender) throws MessagingException {
+        MimeMessage message = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message,true);
+
+        Context context = new Context();
+        context.setVariable("customerFirstName",customerFirstName);
+
+        String htmlContext = templateEngine.process("email/start_order.html",context);
+
+        helper.setFrom(sender.getEmail());
+        helper.setTo(email);
+        helper.setSubject("Your Order Is Now Being Processed – FastFix");
+        helper.setText(htmlContext,true);
+        javaMailSender.send(message);
+    }
+
+    @Async
+    @Override
+    public void completeOrderNotificationEmail(User from,String firstName,String email) throws MessagingException {
+        MimeMessage message = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message,true);
+
+        Context context = new Context();
+        context.setVariable("customerFirstName",firstName);
+
+        String htmlContext = templateEngine.process("email/complete_order.html",context);
+
+        helper.setFrom(from.getEmail());
+        helper.setTo(email);
+        helper.setText(htmlContext,true);
+        helper.setSubject("Your Device Repair Has Been Completed – FastFix");
+        javaMailSender.send(message);
+    }
 }
-//String verifyUrl = siteUrl + "/api/auth/verify?code=" + user.getVerificationCode();

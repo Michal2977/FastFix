@@ -14,6 +14,7 @@ function InProgressOrders(){
     const [totalPages,setTotalPages] = useState(0);
     const [totalElements,setTotalElements] = useState(0);
     const [search,setSearch] = useState("");
+    const [user,setUser] = useState<any>(null);
 
 
    useEffect(() => {
@@ -41,6 +42,25 @@ function InProgressOrders(){
     }
     findOrders();
    },[navigate,page,pageSize,search]);
+
+   useEffect(() => {
+     const getUser = async() => {
+        try{
+         const response = await fetch(`${API_URL}/api/auth/account-information`,{
+            credentials  : "include"
+         })
+          const data = await response.json();
+          setUser(data);
+        }catch(error){
+            console.log(error);
+        }
+       
+     }
+     getUser();
+   },[]);
+
+   const admin  = user?.roleDto?.some((role : {role : String}) => role.role === "ADMIN");
+   const technican = user?.roleDto?.some((role : {role : String}) => role.role === "TECHNICIAN");
 
    return(
       <div>
@@ -88,6 +108,11 @@ function InProgressOrders(){
     <td>{new Date(order?.createAt).toLocaleString("pl-PL")}</td>
     <td>
          <Link to={`/dashboard/order-details/${order.id}`}>Detials</Link>
+         <br/>
+         {user && (admin || technican) && (
+            <Link to={`/dashboard/in-progress-orders/complete-order/${order.id}`}>Complete Order</Link>
+         )}
+
     </td>
     </tr>
    

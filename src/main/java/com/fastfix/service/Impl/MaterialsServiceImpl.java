@@ -1,16 +1,25 @@
 package com.fastfix.service.Impl;
 
+import com.fastfix.dto.MaterialUsedDto;
 import com.fastfix.dto.MaterialsDto;
+import com.fastfix.entity.DeviceIntake;
+import com.fastfix.entity.MaterialUsed;
 import com.fastfix.entity.Materials;
 import com.fastfix.entity.User;
 import com.fastfix.enums.MaterialUnit;
 import com.fastfix.exception.InvalidFileException;
 import com.fastfix.exception.NotFoundException;
 import com.fastfix.mapper.MaterialMapper;
+import com.fastfix.mapper.MaterialsUsedMapper;
+import com.fastfix.repository.DeviceIntakeRepository;
+import com.fastfix.repository.MaterialUsedRepository;
 import com.fastfix.repository.MaterialsRepository;
+import com.fastfix.request.CompleteOrderRequest;
 import com.fastfix.request.CreateMaterialRequest;
 import com.fastfix.request.UpdateMaterialRequest;
 import com.fastfix.service.MaterialsService;
+import jakarta.mail.MessagingException;
+import jakarta.transaction.Transactional;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,21 +31,25 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.Base64;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class MaterialsServiceImpl implements MaterialsService {
 
     private final MaterialsRepository materialsRepository;
     private final AuthServiceImpl authService;
+    private final DeviceIntakeRepository deviceIntakeRepository;
+    private final MaterialUsedRepository materialUsedRepository;
+    private final EmailServiceImpl emailService;
 
-    public MaterialsServiceImpl(MaterialsRepository materialsRepository, AuthServiceImpl authService) {
+    public MaterialsServiceImpl(MaterialsRepository materialsRepository, AuthServiceImpl authService, DeviceIntakeRepository deviceIntakeRepository, MaterialUsedRepository materialUsedRepository, EmailServiceImpl emailService) {
         this.materialsRepository = materialsRepository;
         this.authService = authService;
+        this.deviceIntakeRepository = deviceIntakeRepository;
+        this.materialUsedRepository = materialUsedRepository;
+        this.emailService = emailService;
     }
 
 
@@ -56,6 +69,7 @@ public class MaterialsServiceImpl implements MaterialsService {
         materials.setCurrency(request.getCurrency());
         materials.setCreateAt(LocalDateTime.now());
         materials.setUser(user);
+
 
         if (file != null && !file.isEmpty()){
             String fileName = StringUtils.cleanPath(Objects.requireNonNull(file.getOriginalFilename()));
@@ -84,6 +98,7 @@ public class MaterialsServiceImpl implements MaterialsService {
     public  long countAllMaterials(){
         return materialsRepository.countAllMaterials();
     }
+
     @PreAuthorize("hasAnyRole('ADMIN','MANAGER' ,'TECHNICIAN','RECEPTIONIST')")
     @Override
     public Page<MaterialsDto> findAllMaterials(Pageable pageable,String search){
@@ -138,4 +153,6 @@ public class MaterialsServiceImpl implements MaterialsService {
          materialsRepository.save(materials);
          return MaterialMapper.materialsDto(materials);
     }
+
+
 }

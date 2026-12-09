@@ -34,15 +34,16 @@ public class Materials {
     private LocalDateTime createAt;
 
     @Column(name = "amount",nullable = false)
-    @DecimalMin("1")
+    @DecimalMin("0")
     private BigDecimal amount;
+
 
     @Column(name = "material_unit",nullable = false)
     @Enumerated(EnumType.STRING)
     private MaterialUnit materialUnit;
 
     @Column(name = "package_size",nullable = false)
-    @DecimalMin("0.01")
+    @DecimalMin("0.00")
     private BigDecimal packageSize;
 
     @Column(name = "package_unit",nullable = false)
@@ -67,11 +68,12 @@ public class Materials {
     public Materials() {
     }
 
-    public Materials(String name, String description, BigDecimal amount, MaterialUnit materialUnit,
-                     BigDecimal packageSize, MaterialUnit packageUnit, BigDecimal price, byte[] picture, User user
-    ,Currency currency) {
+    public Materials(String name, String description, LocalDateTime createAt, BigDecimal amount,
+               MaterialUnit materialUnit, BigDecimal packageSize,
+                     MaterialUnit packageUnit, BigDecimal price, byte[] picture, User user, Currency currency) {
         this.name = name;
         this.description = description;
+        this.createAt = createAt;
         this.amount = amount;
         this.materialUnit = materialUnit;
         this.packageSize = packageSize;

@@ -2,9 +2,6 @@ package com.fastfix.dto;
 
 import com.fastfix.enums.Currency;
 import com.fastfix.enums.MaterialUnit;
-import jakarta.persistence.Column;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import lombok.Getter;
 import lombok.Setter;
 

@@ -55,10 +55,12 @@ public class SecurityConfiguration {
                         request.requestMatchers("/api/auth/login","/api/auth/csrf","/api/auth/logout"
                                 ,"/api/auth/verify","/api/auth/resend","/api/auth/forgot-password","/api/auth/reset-password")
                                 .permitAll().
+                        requestMatchers("/api/start-order/**","/api/complete-order/**").hasAnyRole("ADMIN","TECHNICIAN").
                         requestMatchers("/api/create-order").hasAnyRole("ADMIN","RECEPTIONIST","MANAGER").
                         requestMatchers("/api/add-material","/api/update-material/**",
                          "/api/all-employees","/api/count-admins","/api/counts-receptionist","/api/counts-managers",
-                                "/api/counts-technician","/api/counts-employees","/get-employee/**").hasAnyRole("ADMIN","MANAGER").
+                                "/api/counts-technician","/api/counts-employees","/get-employee/**"
+                        ,"/api/soft-delete/**").hasAnyRole("ADMIN","MANAGER").
                         requestMatchers("/api/all-orders","/api/accepted-orders","/api/in-progress-orders"
                         , "/api/completed-orders","/api/count-accepted","/api/count-in-progress","/api/count-completed",
                                 "/api/count-all","/api/all-materials","/api/count-materials","/api/find-material/**"

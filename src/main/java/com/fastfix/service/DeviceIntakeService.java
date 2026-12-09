@@ -1,6 +1,8 @@
 package com.fastfix.service;
 
 import com.fastfix.dto.DeviceIntakeDto;
+import com.fastfix.dto.MaterialUsedDto;
+import com.fastfix.request.CompleteOrderRequest;
 import com.fastfix.request.RegisterAnOrderRequest;
 import jakarta.mail.MessagingException;
 import org.springframework.data.domain.Page;
@@ -19,4 +21,7 @@ public interface DeviceIntakeService {
     long countAllCompletedOrders();
     long countAllOrders();
     DeviceIntakeDto orderDetailsById(Long id);
+    DeviceIntakeDto startOrder(Long id,String email) throws MessagingException;
+    List<MaterialUsedDto> completeOrder(Long id, String email, CompleteOrderRequest request) throws MessagingException;
+    void softDeleteDeviceIntake(Long id);
 }

@@ -2,14 +2,21 @@ package com.fastfix.service.Impl;
 
 import com.fastfix.dto.DeviceDto;
 import com.fastfix.dto.DeviceIntakeDto;
+import com.fastfix.dto.MaterialUsedDto;
 import com.fastfix.dto.MaterialsDto;
 import com.fastfix.entity.*;
 import com.fastfix.enums.DeviceStatus;
 import com.fastfix.exception.NotFoundException;
+import com.fastfix.exception.OrderCannotBeDeletedException;
+import com.fastfix.exception.OrderCompletedException;
 import com.fastfix.mapper.DeviceIntakeMapper;
 import com.fastfix.mapper.MaterialMapper;
+import com.fastfix.mapper.MaterialsUsedMapper;
 import com.fastfix.repository.CustomerRepository;
 import com.fastfix.repository.DeviceIntakeRepository;
+import com.fastfix.repository.MaterialUsedRepository;
+import com.fastfix.repository.MaterialsRepository;
+import com.fastfix.request.CompleteOrderRequest;
 import com.fastfix.request.RegisterAnOrderRequest;
 import com.fastfix.service.DeviceIntakeService;
 import jakarta.mail.MessagingException;
@@ -19,7 +26,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -30,14 +39,18 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
     private final AuthServiceImpl authService;
     private final DeviceIntakeRepository deviceIntakeRepository;
     private final CustomerRepository customerRepository;
+    private final MaterialUsedRepository materialUsedRepository;
     private final EmailServiceImpl emailService;
+    private final MaterialsRepository materialsRepository;
 
-    public DeviceIntakeImpl(AuthServiceImpl authService, DeviceIntakeRepository deviceIntakeRepository, CustomerRepository customerRepository, EmailServiceImpl emailService) {
+    public DeviceIntakeImpl(AuthServiceImpl authService, DeviceIntakeRepository deviceIntakeRepository, CustomerRepository customerRepository, MaterialUsedRepository materialUsedRepository, EmailServiceImpl emailService, MaterialsRepository materialsRepository) {
         this.authService = authService;
         this.deviceIntakeRepository = deviceIntakeRepository;
 
         this.customerRepository = customerRepository;
+        this.materialUsedRepository = materialUsedRepository;
         this.emailService = emailService;
+        this.materialsRepository = materialsRepository;
     }
 
     @Transactional
@@ -155,6 +168,79 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
     @Override
     public long countAllOrders() {
         return deviceIntakeRepository.countAllOrders();
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @Transactional
+    @Override
+    public void softDeleteDeviceIntake(Long id){
+        DeviceIntake deviceIntake = deviceIntakeRepository.findById(id).
+                orElseThrow(() -> new NotFoundException("Could not Find Any Order with this number"));
+
+        if (deviceIntake.getDeviceStatus() != DeviceStatus.ACCEPTED){
+            throw new OrderCannotBeDeletedException("Cannot delete an order that has already been accepted ");
+        }
+
+        deviceIntake.setDeleted(true);
+    }
+    @PreAuthorize("hasAnyRole('ADMIN','TECHNICIAN')")
+    @Override
+    public DeviceIntakeDto startOrder(Long id,String email) throws MessagingException {
+        DeviceIntake deviceIntake = deviceIntakeRepository.getReferenceById(id);
+        User user = authService.findByEmail(email);
+        deviceIntake.setDeviceStatus(DeviceStatus.IN_PROGRESS);
+
+        if (deviceIntake.getCustomer().getCustomerEmail() != null &&
+                !deviceIntake.getCustomer().getCustomerEmail().isBlank()){
+         emailService.startOderEmail(deviceIntake.getCustomer().getCustomerEmail(),
+                 deviceIntake.getCustomer().getCustomerFirstName(),user);
+        }
+        deviceIntakeRepository.save(deviceIntake);
+        return DeviceIntakeMapper.deviceIntakeDto(deviceIntake);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','TECHNICIAN')")
+    @Transactional
+    @Override
+    public List<MaterialUsedDto> completeOrder(Long id, String email, CompleteOrderRequest request) throws MessagingException {
+
+        DeviceIntake deviceIntake = deviceIntakeRepository.getReferenceById(id);
+        User user = authService.findByEmail(email);
+        List<MaterialUsed> materialUsedList = new ArrayList<>();
+
+        for (MaterialUsedDto dto : request.getMaterialUsedDto()){
+            Materials materials = materialsRepository.findById(dto.getMaterialsDto().getId()).
+                    orElseThrow(() ->new  NotFoundException("Could Not Find this Material"));
+
+            MaterialUsed materialUsed = new MaterialUsed();
+            materialUsed.setAmountUsed(dto.getAmountUsed());
+            materialUsed.setTechnicianNote(dto.getTechnicianNote());
+            materialUsed.setCompletedAt(LocalDateTime.now());
+
+            materialUsed.setCompletedBy(user);
+            materialUsed.setDeviceIntake(deviceIntake);
+            materialUsed.setMaterials(materials);
+
+            if (materials.getAmount().compareTo(dto.getAmountUsed()) < 0 ||
+                    dto.getAmountUsed().compareTo(BigDecimal.ZERO) <= 0 ){
+                throw new NotFoundException("Insufficient material quantity");
+            }
+            materialUsedList.add(materialUsed);
+            materials.setAmount(materials.getAmount().subtract(materialUsed.getAmountUsed()));
+
+        }
+        if (deviceIntake.getCustomer().getCustomerEmail() != null && !deviceIntake.getCustomer().
+                getCustomerEmail().isBlank()){
+            emailService.completeOrderNotificationEmail(user,deviceIntake.getCustomer().getCustomerFirstName(),
+                    deviceIntake.getCustomer().getCustomerEmail());
+        }
+        if (deviceIntake.getDeviceStatus() == DeviceStatus.IN_PROGRESS){
+            throw new OrderCompletedException("this Order has Been Completed");
+        }
+        deviceIntake.setDeviceStatus(DeviceStatus.COMPLETED);
+        materialUsedRepository.saveAll(materialUsedList);
+        return materialUsedList.stream().map(MaterialsUsedMapper:: materialUsedDto).toList();
+
     }
 
 }

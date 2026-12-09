@@ -33,9 +33,6 @@ function SideBar({logout,user,admin,manager,receptionist,technican,countAccepted
               <br/>
               <Link to={"/dashboard/all-materials"}>All materials: {countAllMaterials}</Link>
               <br/>
-              
-         
-            
             </div>
           )}
           {user && (admin || manager) && (
@@ -57,18 +54,19 @@ function SideBar({logout,user,admin,manager,receptionist,technican,countAccepted
           )}
           
 
-          {admin && (
+          {user && (admin || receptionist || manager) && (
             <>
-    
+            <Link to={"/dashboard/create-order"}>Create Order</Link>
              </>
           )}
           
-          {user && (admin || receptionist || manager) && (
+          {user && (admin  || manager) && (
             <div>
             
                 <Link to={"/dashboard/create-employee"}>CreateEmployee</Link>
                 <br/>
                 <Link to={"/dashboard/create-order"}>Create Order</Link>
+                
               
             </div>
           )}

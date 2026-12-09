@@ -20,6 +20,7 @@ import OrderDetails from "./pages/Order-Details";
 import AllEmplyees from "./pages/All-Employees";
 import EmployeeInformation from "./pages/Employee-Information";
 import ChangeEmployeeData from "./pages/Change-Employee-Data";
+import CompletedOrder from "./pages/Complete-Order";
 
 
 function App() {
@@ -49,7 +50,8 @@ function App() {
       <Route path="/dashboard/order-details/:id" element={<OrderDetails/>} />
       <Route path="/dashboard/all-employees" element={<AllEmplyees/>} />
       <Route path="/dashboard/all-employees/get-employee/:id" element={<EmployeeInformation/>} />
-       <Route path="/dashboard/all-employees/update-employee/:id" element={<ChangeEmployeeData/>} />
+      <Route path="/dashboard/all-employees/update-employee/:id" element={<ChangeEmployeeData/>} />
+      <Route path="/dashboard/in-progress-orders/complete-order/:id" element={<CompletedOrder/>} />
 
      </Routes>
     </BrowserRouter>

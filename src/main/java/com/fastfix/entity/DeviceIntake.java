@@ -28,6 +28,8 @@ public class DeviceIntake {
     @Enumerated(EnumType.STRING)
     private DeviceStatus deviceStatus;
 
+    @Column(name = "deleted", nullable = false)
+    private boolean deleted = false;
     @OneToMany(mappedBy = "deviceIntake",cascade = CascadeType.PERSIST)
     private List<Device> device = new ArrayList<>();
 
@@ -43,9 +45,10 @@ public class DeviceIntake {
     public DeviceIntake() {
     }
 
-    public DeviceIntake(LocalDateTime createAt, DeviceStatus deviceStatus, List<Device> device, Customer customer, User user) {
+    public DeviceIntake(LocalDateTime createAt, DeviceStatus deviceStatus, boolean deleted, List<Device> device, Customer customer, User user) {
         this.createAt = createAt;
         this.deviceStatus = deviceStatus;
+        this.deleted = deleted;
         this.device = device;
         this.customer = customer;
         this.user = user;

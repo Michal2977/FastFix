@@ -2,9 +2,11 @@ package com.fastfix.controller;
 
 import com.fastfix.Util.Utility;
 import com.fastfix.exception.NotFoundException;
+import com.fastfix.request.CompleteOrderRequest;
 import com.fastfix.request.RegisterAnOrderRequest;
 import com.fastfix.response.ApiResponse;
 import com.fastfix.service.Impl.DeviceIntakeImpl;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Pageable;
@@ -83,5 +85,30 @@ public class DeviceIntakeController {
     @GetMapping("/count-all")
     public ResponseEntity<Long> countAllOrders(){
         return ResponseEntity.ok().body(deviceIntake.countAllOrders());
+    }
+
+
+    @PutMapping("/start-order/{id}")
+    public ResponseEntity<?> startOrder(@PathVariable("id")Long id,Authentication authentication){
+        try {
+            ResponseEntity.ok().body(deviceIntake.startOrder(id,authentication.getName()));
+            return ResponseEntity.ok().body(new ApiResponse("The order has now entered the processing stage"));
+        }catch (Exception e){
+            return ResponseEntity.internalServerError().body(new ApiResponse("Something Went Wrong Try again Later"));
+        }
+    }
+
+    @PutMapping("/complete-order/{id}")
+    public ResponseEntity<?> completeOrder(@PathVariable("id")Long id, Authentication authentication
+    , @Valid @RequestPart("request")CompleteOrderRequest request) throws MessagingException {
+            deviceIntake.completeOrder(id,authentication.getName(),request);
+            return ResponseEntity.ok().body(new ApiResponse("Order Successfully Completed – FastFix"));
+
+    }
+
+    @PutMapping("/soft-delete/{id}")
+    public ResponseEntity<?> softDelete(@PathVariable("id")Long id){
+        deviceIntake.softDeleteDeviceIntake(id);
+        return ResponseEntity.ok().body(new ApiResponse("Order has been Deleted"));
     }
 }

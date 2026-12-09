@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../config";
-import { Search } from "lucide-react";
+import { Search, User } from "lucide-react";
 
 
 function AcceptedOrders() {
@@ -13,7 +13,12 @@ function AcceptedOrders() {
     const [pageSize,setPageSize] = useState(10);
     const [totalPages,setTotalPages] = useState(0);
     const [totalElements,setTotalElements] = useState(0);
+     const [failedMessage,setFailedMessage] = useState("");
+    const [successMessage,setSuccessMessage] = useState("");
     const [search,setSearch] = useState("");
+    const [user,setUser] = useState<any>(null);
+    const {id} = useParams();
+  
 
 
 
@@ -45,13 +50,80 @@ function AcceptedOrders() {
        findOrders();
     },[navigate,page,pageSize,search]);
 
-  
+    const getCsrfToken = () => {return document.cookie.split("; ").find(row => row.startsWith("XSRF-TOKEN="))?.split("=")[1]};
 
+    const startOrder = async(orderid : Number) => {
+        try{
+            const csrfToken = getCsrfToken();
+            const response = await fetch(`${API_URL}/api/start-order/${orderid}`,{
+                method : "PUT",
+                credentials : "include",
+                headers : {"Content-Type" : "application/json",
+                   "X-XSRF-TOKEN" : csrfToken ?? "", 
+                },
+                  body : JSON.stringify(orders)
+            });
 
+            
+                if(response.status === 401){
+                    navigate("/login");
+                    return;
+                }
+
+                if(response.status === 403){
+                    setFailedMessage("you have no access  for this operation");
+                    return;
+                }
+
+                const text = await response.json();
+
+                if(response.ok){
+                    setSuccessMessage(text.message);
+                    setTimeout(() => {
+                        setSuccessMessage("");
+                        window.location.reload();
+                    },3000);
+                }else{
+                    setFailedMessage(text.message);
+                    setTimeout(() => {
+                        setFailedMessage("");
+                    },3000);
+                }
+        }catch(error){
+            console.log(error);
+        }
+    };
+
+    useEffect(() => {
+        const getUser = async() => {
+            try{
+          const response = await fetch(`${API_URL}/api/auth/account-information`,{
+            credentials : "include"
+        });
+            const data = await response.json();
+        setUser(data);
+            }catch(error){
+                console.log(error);
+            }
+
+        }
+        getUser();
+     
+    },[]);
+    // dodaj fetch usuniecia soft + zmodyfikuj query w pozostalych czesciach + zajmij sie potem ukoczonymi zleceniami logika co sie z nimi dzieje po zakoczneiu oraz trzbe pdf jako fakture przygotoewac 
+    const admin  = user?.roleDto?.some((role  :{ role : String}) => role.role === "ADMIN" );
+    const technican = user?.roleDto?.some((role :{role : String}) => role.role ===  "TECHNICIAN");
     return(
       <div>
+        {failedMessage && (
+            <p>{failedMessage}</p>
+        )}
+        {successMessage && (
+            <p>{successMessage}</p>
+        )}
        {loading ? <p>Loading...</p> : orders ? (
         <>
+
         <div className="d-flex align-items-center gap-2 mb-3">
             <form className="hstack gap-2" role="search" onSubmit={(e) => {e.preventDefault();setPage(0);
                 setSearch(prev => prev.trim());
@@ -94,6 +166,12 @@ function AcceptedOrders() {
     <td>{new Date(order?.createAt).toLocaleString("pl-PL")}</td>
     <td>
          <Link to={`/dashboard/order-details/${order.id}`}>Detials</Link>
+         <br/>
+         {user && (admin || technican) && (
+            <>
+        <button type="submit" className="btn btn-success" onClick={() => startOrder(order?.id)}>Start Order</button>
+            </>
+         )}
     </td>
     </tr>
    

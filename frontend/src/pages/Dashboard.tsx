@@ -20,14 +20,17 @@ function Dashboard(){
     const [countAllTechnician,setCountAllTechnician] = useState(0);   
     const [countAllEmployees,setCountAllEmployees] = useState(0); 
 
-    const [correctMessage,setCorrectMessage] = useState("");
+   
     const [loading ,setLoading] = useState(true);
 
+
+    const admin = user?.roleDto?.some((role: {role :String}) => role.role === "ADMIN");
+    const manager = user?.roleDto?.some((role : {role : String}) => role.role === "MANAGER");
+    const receptionist = user?.roleDto?.some((role : {role : String}) => role.role === "RECEPTIONIST");
+    const technican = user?.roleDto?.some((role :{role : String}) => role.role ===  "TECHNICIAN");
     useEffect(() => {
     const getUser = async() => {
         try{
-           
-
             const response = await fetch(`${API_URL}/api/auth/account-information`,{
                 credentials : "include"
             });
@@ -40,29 +43,19 @@ function Dashboard(){
             setUser(data);
  
             const [allResponse,acceptedResponse,inProgressResponse,completedResponse,
-                materialsResponse,allAdminsResponse,allReceptionistResponse,allManagersResponse,allTchnicianResponse
-            ,allEmployeesResponse]= await Promise.all([
+                materialsResponse]= await Promise.all([
                 fetch(`${API_URL}/api/count-all`,{credentials : "include"}),
                 fetch(`${API_URL}/api/count-accepted`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-in-progress`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-completed`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-materials`,{credentials  : "include"}),
-                fetch(`${API_URL}/api/count-admins`,{credentials : "include"}),
-                fetch(`${API_URL}/api/counts-receptionist`,{credentials : "include"}),
-                fetch(`${API_URL}/api/counts-managers`,{credentials : "include"}),
-                fetch(`${API_URL}/api/counts-technician` ,{credentials : "include"}),
-                fetch(`${API_URL}/api/counts-employees`,{credentials : "include"})
             ])
            const all = await allResponse.json();
            const accepted = await acceptedResponse.json();
            const inProgress = await inProgressResponse.json();
            const completed = await completedResponse.json();
            const materials = await materialsResponse.json();
-           const adminCounter = await allAdminsResponse.json();
-           const receptionistCounter = await allReceptionistResponse.json();
-           const managerCounter = await allManagersResponse.json();
-           const technicianCounter = await allTchnicianResponse.json();
-           const employeesCounter = await allEmployeesResponse.json();
+
           
            
            setCountAllOrders(all);
@@ -70,11 +63,7 @@ function Dashboard(){
            setCountInProgressOrders(inProgress);
            setCountCompletedOrders(completed);
            setCountAllMaterials(materials);
-           setCountAllAdmins(adminCounter);
-           setCountAllReceptionist(receptionistCounter);
-           setCountAllManagers(managerCounter);
-           setCountAllTechnician(technicianCounter);
-           setCountAllEmployees(employeesCounter);
+
 
         }catch(error){
             console.log(error);
@@ -84,7 +73,36 @@ function Dashboard(){
     };
        getUser();
 
-    },[navigate])
+    },[navigate]);
+
+
+    useEffect(() => {
+      const fetchCouners = async() => {
+        if(!admin && !manager) return;
+        const [allAdminsResponse,allReceptionistResponse,allManagersResponse,allTchnicianResponse
+            ,allEmployeesResponse] = await Promise.all([
+                 fetch(`${API_URL}/api/count-admins`,{credentials : "include"}),
+                fetch(`${API_URL}/api/counts-receptionist`,{credentials : "include"}),
+                fetch(`${API_URL}/api/counts-managers`,{credentials : "include"}),
+                fetch(`${API_URL}/api/counts-technician` ,{credentials : "include"}),
+                fetch(`${API_URL}/api/counts-employees`,{credentials : "include"})
+            ])
+
+        const adminCounter = await allAdminsResponse.json();
+        const receptionistCounter = await allReceptionistResponse.json();
+        const managerCounter = await allManagersResponse.json();
+        const technicianCounter = await allTchnicianResponse.json();
+        const employeesCounter = await allEmployeesResponse.json();
+
+            setCountAllAdmins(adminCounter);
+           setCountAllReceptionist(receptionistCounter);
+           setCountAllManagers(managerCounter);
+           setCountAllTechnician(technicianCounter);
+           setCountAllEmployees(employeesCounter);
+      }
+  
+      fetchCouners();
+    },[admin,manager])
 
 
     const logout = async() => {
@@ -120,10 +138,7 @@ function Dashboard(){
         }
     }
          
-    const admin = user?.roleDto?.some((role: {role :String}) => role.role === "ADMIN");
-    const manager = user?.roleDto?.some((role : {role : String}) => role.role === "MANAGER");
-    const  receptionist = user?.roleDto?.some((role : {role : String}) => "RECEPTIONIST");
-    const technican = user?.roleDto?.some((role :{role : String}) => "TECHNICAN");
+
 
 
    return (

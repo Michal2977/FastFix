@@ -1,8 +1,11 @@
 package com.fastfix.service;
 
+import com.fastfix.dto.MaterialUsedDto;
 import com.fastfix.dto.MaterialsDto;
+import com.fastfix.request.CompleteOrderRequest;
 import com.fastfix.request.CreateMaterialRequest;
 import com.fastfix.request.UpdateMaterialRequest;
+import jakarta.mail.MessagingException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
@@ -16,4 +19,5 @@ public interface MaterialsService {
     long countAllMaterials();
     MaterialsDto getMaterialDetails(Long id);
     MaterialsDto updateMaterial(Long id, UpdateMaterialRequest request, MultipartFile file) throws IOException;
+
 }
