@@ -13,6 +13,7 @@ function Dashboard(){
     const [countCompletedOrders,setCountCompletedOrders] = useState(0);
     const [countAllOrders,setCountAllOrders] = useState(0);
     const [countAllMaterials,setCountAllMaterials] = useState(0);
+    const [countAllSoftDeleted,setAllCountSoftDeleted] = useState(0);
 
     const [countAllAdmins,setCountAllAdmins] = useState(0);
     const [countAllReceptionist,setCountAllReceptionist] = useState(0);
@@ -43,18 +44,20 @@ function Dashboard(){
             setUser(data);
  
             const [allResponse,acceptedResponse,inProgressResponse,completedResponse,
-                materialsResponse]= await Promise.all([
+                materialsResponse,softDeletedResponse]= await Promise.all([
                 fetch(`${API_URL}/api/count-all`,{credentials : "include"}),
                 fetch(`${API_URL}/api/count-accepted`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-in-progress`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-completed`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-materials`,{credentials  : "include"}),
+                fetch(`${API_URL}/api/count-soft-deleted`,{credentials  : "include"}),
             ])
            const all = await allResponse.json();
            const accepted = await acceptedResponse.json();
            const inProgress = await inProgressResponse.json();
            const completed = await completedResponse.json();
            const materials = await materialsResponse.json();
+           const deleted = await softDeletedResponse.json();
 
           
            
@@ -63,6 +66,7 @@ function Dashboard(){
            setCountInProgressOrders(inProgress);
            setCountCompletedOrders(completed);
            setCountAllMaterials(materials);
+           setAllCountSoftDeleted(deleted);
 
 
         }catch(error){
@@ -94,7 +98,7 @@ function Dashboard(){
         const technicianCounter = await allTchnicianResponse.json();
         const employeesCounter = await allEmployeesResponse.json();
 
-            setCountAllAdmins(adminCounter);
+        setCountAllAdmins(adminCounter);
            setCountAllReceptionist(receptionistCounter);
            setCountAllManagers(managerCounter);
            setCountAllTechnician(technicianCounter);
@@ -148,7 +152,8 @@ function Dashboard(){
             <SideBar logout = {logout} user= {user} admin={admin} manager={manager} receptionist={receptionist} technican={technican} countAcceptedOrders={countAcceptedOrders} countInProgressOrders={countInProgressOrders}
              countCompletedOrders={countCompletedOrders} countAllOrders={countAllOrders} countAllMaterials={countAllMaterials}
              countAllAdmins = {countAllAdmins} countAllReceptionist={countAllReceptionist} countAllManagers={countAllManagers}
-             countAllTechnician={countAllTechnician} countAllEmployees = {countAllEmployees} />
+             countAllTechnician={countAllTechnician} countAllEmployees = {countAllEmployees} 
+             countAllSoftDeleted={countAllSoftDeleted} />
  
             </div>
         ) : (

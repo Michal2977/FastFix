@@ -14,6 +14,9 @@ function AllOrders(){
     const [totalPages,setTotalPages] = useState(0);
     const [totalElements,setTotalElements] = useState(0);
     const [search,setSearch] = useState("");
+    const [failedMessage,setFailedMessage] = useState("");
+     const [successMessage,setSuccessMessage] = useState("");
+     const [user,setUser] = useState<any>(null);
 
 
     useEffect(() => {
@@ -30,8 +33,8 @@ function AllOrders(){
 
                 const data = await response.json();
                 setOrdersReceived(data.content);
-                setTotalElements(data.totalElements);
-                setTotalPages(data.totalPages);
+                setTotalElements(data.page.totalElements);
+                setTotalPages(data.page.totalPages);
 
             }catch(error){
                 console.log(error);
@@ -40,9 +43,76 @@ function AllOrders(){
             }
         }
         findOrders();
-    },[navigate,page,pageSize,search])
+    },[navigate,page,pageSize,search]);
+
+
+    useEffect(() => {
+        const getUser = async() => {
+            try{
+          const response = await fetch(`${API_URL}/api/auth/account-information`,{
+            credentials : "include"
+        });
+            const data = await response.json();
+        setUser(data);
+            }catch(error){
+                console.log(error);
+            }
+
+        }
+        getUser();
+     
+    },[]);
+
+    const admin  = user?.roleDto?.some((role  :{ role : String}) => role.role === "ADMIN" );
+    const technican = user?.roleDto?.some((role :{role : String}) => role.role ===  "TECHNICIAN");
+    const manager = user?.roleDto?.some((role : {role : String}) => role.role === "MANAGER");
+
+       const  getCsrfToken = () => {return document.cookie.split("; ").find(row => row.startsWith("XSRF-TOKEN="))?.split("=")[1]};
+     const softDelete = async(id : Number) => {
+           
+            if (!admin && !manager ) {return;}
+            try{
+                const csrfToken = getCsrfToken();
+                const response = await fetch(`${API_URL}/api/soft-delete/${id}`,{
+                    method : "PUT",
+                    credentials : "include",
+                    headers : { "X-XSRF-TOKEN" : csrfToken ?? ""}
+                });
+                
+                if(response.status === 401){
+                    navigate("/login");
+                    return;
+                }
+                console.log(response);
+                const text = await response.json();
+                if(response.status === 404 || response.status === 409){
+                    setFailedMessage(text.message);
+                    setTimeout(() => {
+                     setFailedMessage("");
+                    },3000);
+                     return;
+                }
+                if(response.ok){
+                    setSuccessMessage(text.message);
+                    setTimeout(() => {
+                        setSuccessMessage("");
+                        window.location.reload();
+                    });
+                }
+                
+            }catch(error){
+                console.log(error);
+            }
+        }
+
 return(
       <div>
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
+        {failedMessage && (
+            <h1>{failedMessage}</h1>
+        )}
        {loading ? <p>Loading...</p> : ordersReceived ? (
         <>
         <div className="d-flex align-items-center gap-2 mb-3">
@@ -87,6 +157,10 @@ return(
     <td>{new Date(order?.createAt).toLocaleString("pl-PL")}</td>
     <td>
          <Link to={`/dashboard/order-details/${order.id}`}>Detials</Link>
+         <br/>
+        {user && (admin || manager) && (
+         <button type="button" className="btn btn-danger" onClick={() => softDelete(order.id)}>Delete</button>
+         )}
     </td>
     </tr>
    

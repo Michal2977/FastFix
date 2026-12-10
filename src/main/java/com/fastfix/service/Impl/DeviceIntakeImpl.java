@@ -148,6 +148,20 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
     }
 
     @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','RECEPTIONIST','TECHNICIAN')")
+    public Page<DeviceIntakeDto> findAllSoftDeletedOrders(Pageable pageable,String search){
+        if (search == null || search.isBlank()){
+            return deviceIntakeRepository.findAllSoftDeletedOrders(pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
+        }
+        return deviceIntakeRepository.searchAllSoftDeletedOrders(search,pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
+    }
+    @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','RECEPTIONIST','TECHNICIAN')")
+    public Long countAllSoftDeletedOrders(){
+        return deviceIntakeRepository.countAllSoftDeletedOrders();
+    }
+
+    @Override
     @PreAuthorize("isAuthenticated()")
     public long countAllAcceptedOrders(){
         return deviceIntakeRepository.countAcceptedOrders();
@@ -183,6 +197,26 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
 
         deviceIntake.setDeleted(true);
     }
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @Transactional
+    @Override
+    public void  recoverOrder(Long id){
+        DeviceIntake deviceIntake = deviceIntakeRepository.findById(id).orElseThrow(()->
+                new NotFoundException("Could not Find Any Order with this number"));
+
+        deviceIntake.setDeleted(false);
+    }
+
+    @Override
+    @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public void hardDelete(Long id){
+        DeviceIntake deviceIntake = deviceIntakeRepository.findById(id).orElseThrow(() ->
+                new NotFoundException("Could not Find Any Order with this number"));
+        deviceIntakeRepository.deleteById(deviceIntake.getId());
+    }
+
+
     @PreAuthorize("hasAnyRole('ADMIN','TECHNICIAN')")
     @Override
     public DeviceIntakeDto startOrder(Long id,String email) throws MessagingException {

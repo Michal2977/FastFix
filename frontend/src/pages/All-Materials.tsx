@@ -31,8 +31,8 @@ function AllMaterials(){
 
         const data = await response.json();
         setMaterials(data.content);
-        setTotalPages(data.totalPages);
-        setTotalElements(data.totalElements);
+        setTotalPages(data.page.totalPages);
+        setTotalElements(data.page.totalElements);
         } catch(error){
             console.log(error);
         }finally{

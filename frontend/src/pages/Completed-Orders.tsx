@@ -29,8 +29,8 @@ function CompletedOrders(){
 
             const data = await response.json();
             setOrders(data.content);
-            setTotalElements(data.totalElements);
-            setTotalPages(data.totalPages);
+            setTotalElements(data.page.totalElements);
+            setTotalPages(data.page.totalPages);
         }catch(error){
             console.log(error);
         }finally{

@@ -24,4 +24,8 @@ public interface DeviceIntakeService {
     DeviceIntakeDto startOrder(Long id,String email) throws MessagingException;
     List<MaterialUsedDto> completeOrder(Long id, String email, CompleteOrderRequest request) throws MessagingException;
     void softDeleteDeviceIntake(Long id);
+    Page<DeviceIntakeDto> findAllSoftDeletedOrders(Pageable pageable,String search);
+    Long countAllSoftDeletedOrders();
+    void  recoverOrder(Long id);
+    void hardDelete(Long id);
 }

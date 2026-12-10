@@ -30,7 +30,8 @@ public class DeviceIntake {
 
     @Column(name = "deleted", nullable = false)
     private boolean deleted = false;
-    @OneToMany(mappedBy = "deviceIntake",cascade = CascadeType.PERSIST)
+
+    @OneToMany(mappedBy = "deviceIntake",cascade = {CascadeType.PERSIST,CascadeType.REMOVE})
     private List<Device> device = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY,cascade = CascadeType.PERSIST)

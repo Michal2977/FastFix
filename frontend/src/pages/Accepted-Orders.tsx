@@ -17,7 +17,7 @@ function AcceptedOrders() {
     const [successMessage,setSuccessMessage] = useState("");
     const [search,setSearch] = useState("");
     const [user,setUser] = useState<any>(null);
-    const {id} = useParams();
+    
   
 
 
@@ -37,10 +37,11 @@ function AcceptedOrders() {
                 }
 
                 const data = await response.json();
-                
+               
+
                 setOrders(data.content);
-                setTotalPages(data.totalPages);
-                setTotalElements(data.totalElements);
+                setTotalPages(data.page.totalPages);
+                setTotalElements(data.page.totalElements);
             }catch(error){
                 console.log(error);
             }finally{
@@ -110,9 +111,47 @@ function AcceptedOrders() {
         getUser();
      
     },[]);
-    // dodaj fetch usuniecia soft + zmodyfikuj query w pozostalych czesciach + zajmij sie potem ukoczonymi zleceniami logika co sie z nimi dzieje po zakoczneiu oraz trzbe pdf jako fakture przygotoewac 
+ 
     const admin  = user?.roleDto?.some((role  :{ role : String}) => role.role === "ADMIN" );
     const technican = user?.roleDto?.some((role :{role : String}) => role.role ===  "TECHNICIAN");
+    const manager = user?.roleDto?.some((role : {role : String}) => role.role === "MANAGER");
+
+    const softDelete = async(id : Number) => {
+       
+        if (!admin && !manager ) {return;}
+        try{
+            const csrfToken = getCsrfToken();
+            const response = await fetch(`${API_URL}/api/soft-delete/${id}`,{
+                method : "DELETE",
+                credentials : "include",
+                headers : { "X-XSRF-TOKEN" : csrfToken ?? ""}
+            });
+            
+            if(response.status === 401){
+                navigate("/login");
+                return;
+            }
+            console.log(response);
+            const text = await response.json();
+            if(response.status === 404 || response.status === 409){
+                setFailedMessage(text.message);
+                setTimeout(() => {
+                 setFailedMessage("");
+                },3000);
+                 return;
+            }
+            if(response.ok){
+                setSuccessMessage(text.message);
+                setTimeout(() => {
+                    setSuccessMessage("");
+                    window.location.reload();
+                });
+            }
+            
+        }catch(error){
+            console.log(error);
+        }
+    }
     return(
       <div>
         {failedMessage && (
@@ -167,9 +206,14 @@ function AcceptedOrders() {
     <td>
          <Link to={`/dashboard/order-details/${order.id}`}>Detials</Link>
          <br/>
+         {user && (admin || manager) && (
+               <button type="button" className="btn btn-danger" onClick={() => softDelete(order.id)}>Delete</button>
+         )}
          {user && (admin || technican) && (
             <>
         <button type="submit" className="btn btn-success" onClick={() => startOrder(order?.id)}>Start Order</button>
+        
+     
             </>
          )}
     </td>

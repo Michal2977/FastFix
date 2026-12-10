@@ -65,12 +65,17 @@ public class Materials {
     @Enumerated(EnumType.STRING)
     private Currency currency;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "delivery_id")
+    private Delivery delivery;
+
     public Materials() {
     }
 
     public Materials(String name, String description, LocalDateTime createAt, BigDecimal amount,
                MaterialUnit materialUnit, BigDecimal packageSize,
-                     MaterialUnit packageUnit, BigDecimal price, byte[] picture, User user, Currency currency) {
+                     MaterialUnit packageUnit, BigDecimal price, byte[] picture, User user, Currency currency,
+                     Delivery delivery) {
         this.name = name;
         this.description = description;
         this.createAt = createAt;
@@ -82,5 +87,6 @@ public class Materials {
         this.picture = picture;
         this.user = user;
         this.currency = currency;
+        this.delivery = delivery;
     }
 }

@@ -22,13 +22,14 @@ public class MaterialsDto {
     private String picture;
     private UserDto userDto;
     private Currency currency;
+    private Long deliveryId;
 
     public MaterialsDto() {
     }
 
     public MaterialsDto(Long id, String name, String description, BigDecimal amount, MaterialUnit materialUnit,
                         BigDecimal packageSize, MaterialUnit packageUnit, BigDecimal price, String picture, UserDto userDto
-    ,Currency currency) {
+    ,Currency currency,Long deliveryId) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -40,5 +41,6 @@ public class MaterialsDto {
         this.picture = picture;
         this.userDto = userDto;
         this.currency = currency;
+        this.deliveryId = deliveryId;
     }
 }

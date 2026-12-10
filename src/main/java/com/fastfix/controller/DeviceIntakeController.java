@@ -106,9 +106,32 @@ public class DeviceIntakeController {
 
     }
 
-    @PutMapping("/soft-delete/{id}")
+    @DeleteMapping("/soft-delete/{id}")
     public ResponseEntity<?> softDelete(@PathVariable("id")Long id){
         deviceIntake.softDeleteDeviceIntake(id);
         return ResponseEntity.ok().body(new ApiResponse("Order has been Deleted"));
+    }
+
+    @GetMapping("/soft-deleted")
+    public ResponseEntity<?> findAllSoftDeletedOrders(@PageableDefault(size = 10)Pageable pageable,
+                                                      @RequestParam(value = "search",required = false)String search){
+        return ResponseEntity.ok().body(deviceIntake.findAllSoftDeletedOrders(pageable,search));
+
+    }
+    @PutMapping("/recover-order/{id}")
+    public ResponseEntity<?> recoverOrder(@PathVariable("id")Long id){
+        deviceIntake.recoverOrder(id);
+        return ResponseEntity.ok().body(new ApiResponse("The order has been restored."));
+    }
+
+    @GetMapping("/count-soft-deleted")
+    public ResponseEntity<Long> countAllSoftDeletedOrders(){
+        return ResponseEntity.ok().body(deviceIntake.countAllSoftDeletedOrders());
+    }
+
+    @DeleteMapping("/hard-delete/{id}")
+    public ResponseEntity<?> hardDeleteDeviceIntake(@PathVariable("id")Long id){
+        deviceIntake.hardDelete(id);
+        return ResponseEntity.ok().body(new ApiResponse("The order has been permanently removed from the system."));
     }
 }

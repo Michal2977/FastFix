@@ -30,8 +30,8 @@ function AllEmplyees(){
 
                 const data = await response.json();
                 setEmployees(data.content)
-                setTotalElements(data.totalElements);
-                setTotalPages(data.totalPages);
+                setTotalElements(data.page.totalElements);
+                setTotalPages(data.page.totalPages);
             }catch(error){
                 console.log(error);
             }finally{
