@@ -11,6 +11,7 @@ public class DeviceIntakeMapper {
         return new DeviceIntakeDto(deviceIntake.getId(),deviceIntake.getCreateAt(),
                 deviceIntake.getDeviceStatus(),deviceIntake.getDevice().stream().map(DeviceMapper:: deviceDto)
                 .collect(Collectors.toList()), CustomerMapper.customerDto(deviceIntake.getCustomer()),
-                deviceIntake.getUser().getId());
+                deviceIntake.getUser().getId(),deviceIntake.getSummaryPriceNet(),
+                deviceIntake.getSummaryPriceGross());
     }
 }

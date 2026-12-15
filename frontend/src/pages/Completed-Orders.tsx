@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { use, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API_URL } from "../../config";
 import { Search } from "lucide-react";
@@ -14,6 +14,9 @@ function CompletedOrders(){
     const [totalPages,setTotalPages] = useState(0);
     const [totalElements,setTotalElements] = useState(0);
     const [search,setSearch] = useState("");
+    const [successMessage,setSuccessMessage] = useState("");
+    const [failedMessage,setFailedMessage] = useState("");
+    const [user,setUser] = useState<any>(null);
 
     useEffect(() => {
     const findOrders = async() => {
@@ -40,10 +43,66 @@ function CompletedOrders(){
     findOrders();
     },[navigate,page,pageSize,search]);
 
+    const getCsrfToken = () => {return document.cookie.split("; ").find(row => row.startsWith("XSRF-TOKEN="))?.split("=")[1]};
+    const returnOrderStatusToAccepted = async(e: React.SubmitEvent<HTMLFormElement>,id : Number) => {
+        e.preventDefault();
+        try{
+         const csrfToken = getCsrfToken();
+         const response = await fetch(`${API_URL}/api/reopen-order/${id}`,{
+            credentials : "include",
+            method : "PUT",
+            headers : {"X-XSRF-TOKEN" : csrfToken ?? ""}
+         });
+
+         if(response.status === 401){
+            navigate("/login");
+            return;
+         }
+         console.log(response);
+         const text = await response.json();
+         if(response.status === 404){
+            setFailedMessage(text.message);
+            setTimeout(() => {
+                setFailedMessage("");
+            },3000);
+         }
+         if(response.ok){
+            setSuccessMessage(text.message);
+            setTimeout(() => {
+                setSuccessMessage("");
+                window.location.reload();
+            },3000);
+         }
+        }catch(error){
+            console.log(error);
+        }
+    }
+
+    useEffect(() => {
+        const getUser = async() =>{
+            const response = await fetch(`${API_URL}/api/auth/account-information`,{
+                credentials : "include"
+            });
+
+            const data = await response.json();
+            setUser(data);
+        }
+        getUser();
+    },[]);
+
+    const admin = user?.roleDto?.some((role : {role : String}) => role.role === "ADMIN")
+    const manager = user?.roleDto?.some((role : {role : String}) => role.role === "MANAGER")
+    const receptionist = user?.roleDto?.some((role : {role : String}) => role.role === "RECEPTIONIST")
     return(
       <div>
        {loading ? <p>Loading...</p> : orders ? (
         <>
+        {failedMessage && (
+            <h1>{failedMessage}</h1>
+        )}
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
         <div className="d-flex align-items-center gap-2 mb-3">
             <form className="hstack gap-2" role="search" onSubmit={(e) => {e.preventDefault();setPage(0);
                 setSearch(prev => prev.trim());
@@ -85,7 +144,13 @@ function CompletedOrders(){
      <td>{order?.deviceDto.length}</td>
     <td>{new Date(order?.createAt).toLocaleString("pl-PL")}</td>
     <td>
+        
          <Link to={`/dashboard/order-details/${order.id}`}>Detials</Link>
+         {user && (admin || manager || receptionist) && (
+            <form onSubmit={(e) => returnOrderStatusToAccepted(e,order.id)}>
+                <button type="submit" className="btn btn-danger">Return Order to Accepted </button>
+            </form>
+         )}
     </td>
     </tr>
    

@@ -134,4 +134,11 @@ public class DeviceIntakeController {
         deviceIntake.hardDelete(id);
         return ResponseEntity.ok().body(new ApiResponse("The order has been permanently removed from the system."));
     }
+
+    @PutMapping("/reopen-order/{id}")
+    public ResponseEntity<?> returnOrderToAccepted(@PathVariable("id")Long id){
+       deviceIntake.returnOrderToAccepted(id);
+       return ResponseEntity.ok().body(new ApiResponse("Current Order has been back to Accepted"));
+
+    }
 }

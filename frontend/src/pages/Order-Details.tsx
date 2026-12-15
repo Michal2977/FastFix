@@ -63,7 +63,8 @@ function OrderDetails(){
             <h1>Phone: {order.customerDto?.customerPhoneNumber}</h1>
             <h1>Email: {order.customerDto?.customerEmail}</h1>
             <h1>Pickup person: {order.customerDto?.customerPickupPerson}</h1>
-
+            <h1>Net: {order?.summaryPriceNet}</h1>
+             <h1>Gross: {order?.summaryPriceGross}</h1>
             <label>Devices:</label>
             {order.deviceDto.map((device : any) => (
               <div key={device.id}>
@@ -76,6 +77,8 @@ function OrderDetails(){
                     <h1>Problem description: {device.problemDescription}</h1>
                     <h1>Device condition: {device.deviceCondition}</h1>
                     <h1>Accessories: {device.accessories}</h1>
+
+                 
                   
               </div>
             ))}

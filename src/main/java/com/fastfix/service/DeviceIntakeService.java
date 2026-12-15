@@ -28,4 +28,5 @@ public interface DeviceIntakeService {
     Long countAllSoftDeletedOrders();
     void  recoverOrder(Long id);
     void hardDelete(Long id);
+    void returnOrderToAccepted(Long id);
 }

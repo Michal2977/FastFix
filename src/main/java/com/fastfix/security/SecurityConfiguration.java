@@ -56,7 +56,7 @@ public class SecurityConfiguration {
                                 ,"/api/auth/verify","/api/auth/resend","/api/auth/forgot-password","/api/auth/reset-password")
                                 .permitAll().
                         requestMatchers("/api/start-order/**","/api/complete-order/**").hasAnyRole("ADMIN","TECHNICIAN").
-                        requestMatchers("/api/create-order").hasAnyRole("ADMIN","RECEPTIONIST","MANAGER").
+                        requestMatchers("/api/create-order","/reopen-order/**").hasAnyRole("ADMIN","RECEPTIONIST","MANAGER").
                         requestMatchers("/api/add-material","/api/update-material/**",
                          "/api/all-employees","/api/count-admins","/api/counts-receptionist","/api/counts-managers",
                                 "/api/counts-technician","/api/counts-employees","/get-employee/**"

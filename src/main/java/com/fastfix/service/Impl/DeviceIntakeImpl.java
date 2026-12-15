@@ -27,6 +27,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -242,6 +243,8 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
         User user = authService.findByEmail(email);
         List<MaterialUsed> materialUsedList = new ArrayList<>();
 
+        BigDecimal summaryPriceNet = BigDecimal.ZERO;
+
         for (MaterialUsedDto dto : request.getMaterialUsedDto()){
             Materials materials = materialsRepository.findById(dto.getMaterialsDto().getId()).
                     orElseThrow(() ->new  NotFoundException("Could Not Find this Material"));
@@ -262,18 +265,40 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
             materialUsedList.add(materialUsed);
             materials.setAmount(materials.getAmount().subtract(materialUsed.getAmountUsed()));
 
+            BigDecimal materialsPrice  = materials.getPrice().multiply(dto.getAmountUsed());
+
+            summaryPriceNet = summaryPriceNet.add(materialsPrice);
+
         }
+        BigDecimal summaryPriceGross = summaryPriceNet.multiply(new BigDecimal("1.23"))
+                .setScale(2, RoundingMode.HALF_UP);
+
+        summaryPriceNet = summaryPriceNet.setScale(2,RoundingMode.HALF_UP);
+
+        deviceIntake.setSummaryPriceGross(summaryPriceGross);
+        deviceIntake.setSummaryPriceNet(summaryPriceNet);
+
         if (deviceIntake.getCustomer().getCustomerEmail() != null && !deviceIntake.getCustomer().
                 getCustomerEmail().isBlank()){
             emailService.completeOrderNotificationEmail(user,deviceIntake.getCustomer().getCustomerFirstName(),
                     deviceIntake.getCustomer().getCustomerEmail());
         }
-        if (deviceIntake.getDeviceStatus() == DeviceStatus.IN_PROGRESS){
+        if (deviceIntake.getDeviceStatus() == DeviceStatus.COMPLETED){
             throw new OrderCompletedException("this Order has Been Completed");
         }
         deviceIntake.setDeviceStatus(DeviceStatus.COMPLETED);
         materialUsedRepository.saveAll(materialUsedList);
         return materialUsedList.stream().map(MaterialsUsedMapper:: materialUsedDto).toList();
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','RECEPTIONIST')")
+    @Override
+    public void returnOrderToAccepted(Long id){
+        DeviceIntake deviceIntake= deviceIntakeRepository.findById(id).orElseThrow(() ->
+                new NotFoundException("Could not find Any Order with this Number"));
+
+        deviceIntake.setDeviceStatus(DeviceStatus.ACCEPTED);
 
     }
 
