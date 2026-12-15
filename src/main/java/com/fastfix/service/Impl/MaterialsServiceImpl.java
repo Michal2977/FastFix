@@ -1,21 +1,23 @@
 package com.fastfix.service.Impl;
 
+import com.fastfix.dto.DeliveryDto;
 import com.fastfix.dto.MaterialUsedDto;
 import com.fastfix.dto.MaterialsDto;
-import com.fastfix.entity.DeviceIntake;
-import com.fastfix.entity.MaterialUsed;
-import com.fastfix.entity.Materials;
-import com.fastfix.entity.User;
+import com.fastfix.entity.*;
 import com.fastfix.enums.MaterialUnit;
+import com.fastfix.exception.DeliveryAmountException;
 import com.fastfix.exception.InvalidFileException;
 import com.fastfix.exception.NotFoundException;
+import com.fastfix.mapper.DeliveryMapper;
 import com.fastfix.mapper.MaterialMapper;
 import com.fastfix.mapper.MaterialsUsedMapper;
+import com.fastfix.repository.DeliveryRepository;
 import com.fastfix.repository.DeviceIntakeRepository;
 import com.fastfix.repository.MaterialUsedRepository;
 import com.fastfix.repository.MaterialsRepository;
 import com.fastfix.request.CompleteOrderRequest;
 import com.fastfix.request.CreateMaterialRequest;
+import com.fastfix.request.MaterialsDeliveryRequest;
 import com.fastfix.request.UpdateMaterialRequest;
 import com.fastfix.service.MaterialsService;
 import jakarta.mail.MessagingException;
@@ -43,13 +45,15 @@ public class MaterialsServiceImpl implements MaterialsService {
     private final DeviceIntakeRepository deviceIntakeRepository;
     private final MaterialUsedRepository materialUsedRepository;
     private final EmailServiceImpl emailService;
+    private final DeliveryRepository deliveryRepository;
 
-    public MaterialsServiceImpl(MaterialsRepository materialsRepository, AuthServiceImpl authService, DeviceIntakeRepository deviceIntakeRepository, MaterialUsedRepository materialUsedRepository, EmailServiceImpl emailService) {
+    public MaterialsServiceImpl(MaterialsRepository materialsRepository, AuthServiceImpl authService, DeviceIntakeRepository deviceIntakeRepository, MaterialUsedRepository materialUsedRepository, EmailServiceImpl emailService, DeliveryRepository deliveryRepository) {
         this.materialsRepository = materialsRepository;
         this.authService = authService;
         this.deviceIntakeRepository = deviceIntakeRepository;
         this.materialUsedRepository = materialUsedRepository;
         this.emailService = emailService;
+        this.deliveryRepository = deliveryRepository;
     }
 
 
@@ -155,4 +159,52 @@ public class MaterialsServiceImpl implements MaterialsService {
     }
 
 
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @Override
+    @Transactional
+    public List<DeliveryDto> materialsDelivery(String email, MaterialsDeliveryRequest request){
+        User user = authService.findByEmail(email);
+        List<Delivery> deliveries = new ArrayList<>();
+
+        for (DeliveryDto dto : request.getDeliveryDto()){
+            Materials materials = materialsRepository.findById(dto.getMaterials().getId()).orElseThrow(() ->
+                    new NotFoundException("Could not Find Any Material with this number"));
+            Delivery delivery = new Delivery();
+            delivery.setUser(user);
+            delivery.setMaterials(materials);
+            delivery.setAmount(dto.getAmount());
+            delivery.setDeliveredAt(LocalDateTime.now());
+            materials.getDelivery().add(delivery);
+
+            if (dto.getAmount().compareTo(BigDecimal.ZERO) <= 0){
+             throw new DeliveryAmountException("Amount must be greater than 0");
+            }
+
+            materials.setAmount(materials.getAmount().add(dto.getAmount()));
+
+            deliveries.add(delivery);
+        }
+        deliveryRepository.saveAll(deliveries);
+        return deliveries.stream().map(DeliveryMapper :: deliveryDto).toList();
+    }
+
+    @Transactional
+    @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER' ,'TECHNICIAN','RECEPTIONIST')")
+    public Page<DeliveryDto> deliveryMaterial(Long id,Pageable pageable,String search){
+         materialsRepository.findById(id).orElseThrow(() -> new NotFoundException
+                ("could not find material with this number"));
+         if (search == null || search.isBlank()){
+             return deliveryRepository.findByMaterialId(id,pageable).map(DeliveryMapper :: deliveryDto);
+         }
+         return deliveryRepository.searchMaterial(id,search,pageable).map(DeliveryMapper :: deliveryDto);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER' ,'TECHNICIAN','RECEPTIONIST')")
+    @Override
+    public DeliveryDto findDeliveryById(Long id){
+        Delivery delivery = deliveryRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not found any " +
+                "delivery with this number"));
+        return DeliveryMapper.deliveryDto(delivery);
+    }
 }

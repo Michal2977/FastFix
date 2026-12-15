@@ -18,11 +18,12 @@ public class UserDto {
     private String picture;
     private List<DeviceIntakeDto> deviceIntakeDto;
 
+
     public UserDto() {
     }
 
-    public UserDto(Long id, String firstName, String lastName, String email, Set<RoleDto> roleDto,String picture
-    ,List<DeviceIntakeDto> deviceIntakeDto) {
+    public UserDto(Long id, String firstName, String lastName, String email, Set<RoleDto> roleDto,
+                   String picture, List<DeviceIntakeDto> deviceIntakeDto) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -30,5 +31,6 @@ public class UserDto {
         this.roleDto = roleDto;
         this.picture = picture;
         this.deviceIntakeDto = deviceIntakeDto;
+
     }
 }

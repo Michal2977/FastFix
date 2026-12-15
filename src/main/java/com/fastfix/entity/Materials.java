@@ -11,6 +11,8 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 @Setter
@@ -65,17 +67,15 @@ public class Materials {
     @Enumerated(EnumType.STRING)
     private Currency currency;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "delivery_id")
-    private Delivery delivery;
+    @OneToMany(mappedBy = "materials")
+    private List<Delivery> delivery = new ArrayList<>();
 
     public Materials() {
     }
 
-    public Materials(String name, String description, LocalDateTime createAt, BigDecimal amount,
-               MaterialUnit materialUnit, BigDecimal packageSize,
-                     MaterialUnit packageUnit, BigDecimal price, byte[] picture, User user, Currency currency,
-                     Delivery delivery) {
+    public Materials(String name, String description, LocalDateTime createAt, BigDecimal amount, MaterialUnit materialUnit
+            , BigDecimal packageSize, MaterialUnit packageUnit, BigDecimal price, byte[] picture, User user,
+                     Currency currency, List<Delivery> delivery) {
         this.name = name;
         this.description = description;
         this.createAt = createAt;

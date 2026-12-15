@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../config";
 import { Search } from "lucide-react";
@@ -9,6 +9,7 @@ function AllMaterials(){
    const [materials,setMaterials] = useState<any>([]);
    const navigate = useNavigate();
    const [loading,setLoading] = useState(true);
+   const [successMessage,setSuccessMessage] = useState("");
    const [failedMessage,setFailedMessage] = useState("");
    const {id} = useParams();
    const [user,setUser] = useState<any>(null);
@@ -17,18 +18,20 @@ function AllMaterials(){
    const [totalPages,setTotalPages] = useState(0);
    const [search,setSearch] = useState("");
    const [totalElements,setTotalElements] = useState(0);
+   const [delivery,setDelivery] = useState<any []>([]);
 
    useEffect(() => {
     const getMaterials = async() => {
         try{
-      const response = await fetch(`${API_URL}/api/all-materials?page=${page}&size=${pageSize}&search=${encodeURIComponent(search)}`,{
+      const response = await fetch(`${API_URL}/api/all-materials?page=${page}&size=${pageSize}
+        &search=${encodeURIComponent(search)}`,{
             credentials : "include"
         });
         if(response.status === 401){
             navigate("/login");
             return;
         }
-
+        
         const data = await response.json();
         setMaterials(data.content);
         setTotalPages(data.page.totalPages);
@@ -40,7 +43,7 @@ function AllMaterials(){
         }
     }
     getMaterials();
-   },[navigate,page,pageSize,search])
+   },[navigate,page,pageSize,search]);
 
    useEffect(() => {
     const getUser = async() => {
@@ -52,6 +55,49 @@ function AllMaterials(){
     }
     getUser();
    },[]);
+   const getCsrfToken = () => {return document.cookie.split("; ").find(row => row.startsWith("XSRF-TOKEN="))?.split("=")[1]};
+   const materialDelivery = async(e : React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    try{
+       const csrfToken = getCsrfToken();
+       const resposne = await fetch(`${API_URL}/api/material-delivery`,{
+        credentials : 'include',
+        method : "POST",
+        headers : {"Content-Type" : "application/json", "X-XSRF-TOKEN" : csrfToken ?? ""},
+        body : JSON.stringify({
+            deliveryDto : delivery
+        })
+       });
+       if(resposne.status === 401){
+        navigate("/login");
+        return;
+       }
+       
+      const text  = await resposne.json();
+      if(resposne.status === 400){
+                setFailedMessage(text.message);
+        setTimeout(() => {
+            setFailedMessage("");
+        },3000);
+      }
+       if(resposne.status === 404){
+        setFailedMessage(text.message);
+        setTimeout(() => {
+            setFailedMessage("");
+        },3000);
+       }
+   
+       if(resposne.ok){
+        setSuccessMessage(text.message);
+        setTimeout(() => {
+            setSuccessMessage("");
+            window.location.reload();
+        },3000);
+       }
+    }catch(error){
+        console.log(error);
+    }
+   }
 
    const admin = user?.roleDto?.some((role : {role : String}) => role.role === "ADMIN");
    const manager = user?.roleDto?.some(( role : {role : String}) => role.role === "MANAGER");
@@ -59,6 +105,12 @@ function AllMaterials(){
     return(
 
         <>
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
+         {failedMessage && (
+            <h1>{failedMessage}</h1>
+        )}
          {loading ? <p>Loading...</p> : materials ? (
            <>
        <div className="d-flex align-items-center gap-2 mb-3">
@@ -126,20 +178,35 @@ function AllMaterials(){
 
                 <td>
                     <div className="d-flex gap-2">
+                        <>
                         <Link
                             className="btn btn-primary btn-sm"
                             to={`/dashboard/all-materials/details/${material.id}`}
-                        >
-                            Details
-                        </Link>
+                        > Details </Link>
+
+                        <Link to={`/dashboard/all-materials/delivery-material/${material.id}`}>Delivery History</Link>
+                        </>
+     
 
                         {user && (admin || manager) && (
+                            <>
                             <Link
                                 className="btn btn-warning btn-sm"
                                 to={`/dashboard/all-materials/update-material/${material.id}`}
-                            >
-                                Update
-                            </Link>
+                            >Update</Link>
+                            <br/>
+                            <button className="btn btn-success"
+                            onClick={() => setDelivery(prev => {
+                                if(prev.some((item : any) => item.materials.id === material.id)){
+                                    return prev;
+                                }
+                                return[...prev,{
+                                    materials : {id : material.id},
+                                    amount : 0
+
+                                }]
+                            })}>{delivery.some((item : any) => item.materials.id === material.id) ? "Added" : "ADD"}</button>
+                        </>
                         )}
                     </div>
                 </td>
@@ -163,7 +230,36 @@ function AllMaterials(){
         onClick={() => setPage(prev => prev + 1)}> Next</button>
 
 </div>
+ <section className="card mt-4">
+    <div className="card-body">
+        <h4 className="card-title">Choosen Materail</h4>
+        <form onSubmit={materialDelivery}>
+        {delivery.map((item: any, index: number) => (
+            <div key={`${item.materials.id}`} className="border rounded p-3 mb-3">
+
+            <h5>{materials.find((m: any) => m.id === item.materials.id)?.name}</h5>
+
+                <label>currenct amount {materials.find((m : any) => m?.id === item.materials.id)?.amount} </label>
+ 
+                <input type="number"className="form-control" value={item.amount} required min={0}
+                    onChange={(e) => setDelivery(prev =>prev.map((current: any, i: number) =>
+                            i === index ? { ...current, amount: e.target.value === "" ? ""
+                                 :Number(e.target.value) } : current )
+                    )} />
+ 
+                <button className="btn btn-danger mt-2" onClick={() => setDelivery(prev =>
+                 prev.filter((_: any, i: number) => i !== index)  )} >
+                    Remove </button>
+
+                
+            </div>
+        ))}
+                        <button className="btn btn-success" type="submit">Complete Order</button>
+        </form>
+    </div>
+</section>
    </>
+   
         ) : (
             <>
                 <p>Unable to materials information</p>

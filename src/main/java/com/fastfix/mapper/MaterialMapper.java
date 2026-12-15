@@ -1,6 +1,7 @@
 package com.fastfix.mapper;
 
 import com.fastfix.dto.MaterialsDto;
+import com.fastfix.entity.Delivery;
 import com.fastfix.entity.Materials;
 
 import java.util.Base64;
@@ -14,6 +15,7 @@ public class MaterialMapper {
         return  new MaterialsDto(materials.getId(),materials.getName(),materials.getDescription(),
                materials.getAmount(),materials.getMaterialUnit(),materials.getPackageSize(),
                 materials.getPackageUnit(),materials.getPrice(),base64Picture,
-                UserMapper.userDto(materials.getUser()),materials.getCurrency(),materials.getDelivery().getId());
+                UserMapper.userDto(materials.getUser()),materials.getCurrency(),
+                materials.getDelivery().stream().map(Delivery :: getId).toList());
     }
 }

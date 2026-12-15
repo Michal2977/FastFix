@@ -27,16 +27,21 @@ public class Delivery {
     @Column(name = "delivered_at",nullable = false)
     private LocalDateTime deliveredAt;
 
-    @OneToMany(mappedBy = "delivery")
-    private List<Materials> materials = new ArrayList<>();
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "materials_id" , nullable = false)
+    private Materials materials ;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id",nullable = false)
+    private User user;
 
     public Delivery() {
     }
 
-    public Delivery(BigDecimal amount, LocalDateTime deliveredAt, List<Materials> materials) {
+    public Delivery(BigDecimal amount, LocalDateTime deliveredAt, Materials materials, User user) {
         this.amount = amount;
         this.deliveredAt = deliveredAt;
         this.materials = materials;
+        this.user = user;
     }
 }

@@ -70,12 +70,14 @@ public class User {
     private List<DeviceIntake> deviceIntake = new ArrayList<>();
 
 
+
+
     public User() {
     }
 
     public User(String firstName, String lastName, String email, String password, byte[] picture,
                 String alternativeEmail, String verificationCode, String verificationToken, LocalDateTime createAt,
-                LocalDateTime expiresAt, Set<Role> role,List<DeviceIntake> deviceIntake) {
+                LocalDateTime expiresAt, Set<Role> role, List<DeviceIntake> deviceIntake) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;

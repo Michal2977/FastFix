@@ -1,8 +1,10 @@
 package com.fastfix.controller;
 
+import com.fastfix.dto.DeliveryDto;
 import com.fastfix.exception.InvalidFileException;
 import com.fastfix.exception.NotFoundException;
 import com.fastfix.request.CreateMaterialRequest;
+import com.fastfix.request.MaterialsDeliveryRequest;
 import com.fastfix.request.UpdateMaterialRequest;
 import com.fastfix.response.ApiResponse;
 import com.fastfix.service.Impl.MaterialsServiceImpl;
@@ -14,6 +16,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -70,5 +74,23 @@ public class MaterialsController {
         catch (Exception e){
             return ResponseEntity.internalServerError().body(new ApiResponse("Something Went Wrong Try Again Later"));
         }
+    }
+
+    @PostMapping("/material-delivery")
+    public ResponseEntity<?> materialsDelivery(Authentication authentication,
+                                               @Valid @RequestBody MaterialsDeliveryRequest request){
+         materialsService.materialsDelivery(authentication.getName(),request);
+        return ResponseEntity.ok().body(new ApiResponse("The quantity of materials has been updated"));
+    }
+
+    @GetMapping("/delivery-material/{id}")
+    public ResponseEntity<?> materialDeliveryHistory(@PathVariable("id")Long id,@PageableDefault(size = 10) Pageable pageable,
+                                                     @RequestParam(value = "search",required = false)String search){
+        return ResponseEntity.ok().body(materialsService.deliveryMaterial(id,pageable,search));
+    }
+
+    @GetMapping("/delivery-details/{id}")
+    public ResponseEntity<?> deliveryDetailsById(@PathVariable("id")Long id){
+        return ResponseEntity.ok().body(materialsService.findDeliveryById(id));
     }
 }

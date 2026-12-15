@@ -8,9 +8,6 @@ import java.util.List;
 @Getter
 public class CompleteOrderRequest {
 
-
-
-
     List<MaterialUsedDto> materialUsedDto;
 
 

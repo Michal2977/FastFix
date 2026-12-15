@@ -30,4 +30,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiResponse(e.getMessage()));
     }
 
+    @ExceptionHandler(DeliveryAmountException.class)
+    public ResponseEntity<?> handlerDeliveryAmountException(DeliveryAmountException e){
+        return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage()));
+    }
+
 }

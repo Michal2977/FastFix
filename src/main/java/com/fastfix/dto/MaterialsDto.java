@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Getter
 @Setter
@@ -22,14 +23,14 @@ public class MaterialsDto {
     private String picture;
     private UserDto userDto;
     private Currency currency;
-    private Long deliveryId;
+    private List<Long> deliveryId;
 
     public MaterialsDto() {
     }
 
     public MaterialsDto(Long id, String name, String description, BigDecimal amount, MaterialUnit materialUnit,
                         BigDecimal packageSize, MaterialUnit packageUnit, BigDecimal price, String picture, UserDto userDto
-    ,Currency currency,Long deliveryId) {
+    ,Currency currency,List<Long> deliveryId) {
         this.id = id;
         this.name = name;
         this.description = description;

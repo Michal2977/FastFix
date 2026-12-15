@@ -22,6 +22,8 @@ import EmployeeInformation from "./pages/Employee-Information";
 import ChangeEmployeeData from "./pages/Change-Employee-Data";
 import CompletedOrder from "./pages/Complete-Order";
 import AllSoftDelted from "./pages/All-Soft-Deleted";
+import MaterialDelivery from "./pages/Material-Delivery";
+import DeliveryDetails from "./pages/Delivery-Details";
 
 
 function App() {
@@ -54,6 +56,8 @@ function App() {
       <Route path="/dashboard/all-employees/update-employee/:id" element={<ChangeEmployeeData/>} />
       <Route path="/dashboard/in-progress-orders/complete-order/:id" element={<CompletedOrder/>} />
       <Route path="/dashboard/all-deleted" element={<AllSoftDelted/>} />
+      <Route path="/dashboard/all-materials/delivery-material/:id" element={<MaterialDelivery/>} />
+      <Route path="/dashboard/delivery-details/:id" element={<DeliveryDetails/>} />
 
      </Routes>
     </BrowserRouter>
