@@ -7,6 +7,7 @@ import com.fastfix.request.ChangeEmployeeDataRequest;
 import com.fastfix.service.EmailService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMailMessage;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -135,9 +136,9 @@ public class EmailServiceImpl implements EmailService {
 
     @Async
     @Override
-    public void completeOrderNotificationEmail(User from,String firstName,String email) throws MessagingException {
+    public void completeOrderNotificationEmail(User from,String firstName,String email,byte[]pdf,Long invoiceId) throws MessagingException {
         MimeMessage message = javaMailSender.createMimeMessage();
-        MimeMessageHelper helper = new MimeMessageHelper(message,true);
+        MimeMessageHelper helper = new MimeMessageHelper(message,MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED,"UTF-8");
 
         Context context = new Context();
         context.setVariable("customerFirstName",firstName);
@@ -148,6 +149,7 @@ public class EmailServiceImpl implements EmailService {
         helper.setTo(email);
         helper.setText(htmlContext,true);
         helper.setSubject("Your Device Repair Has Been Completed – FastFix");
+        helper.addAttachment("Invoice-" + invoiceId + ".pdf",new ByteArrayResource(pdf));
         javaMailSender.send(message);
     }
 }

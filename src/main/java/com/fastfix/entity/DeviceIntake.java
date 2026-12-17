@@ -32,12 +32,6 @@ public class DeviceIntake {
     @Column(name = "deleted", nullable = false)
     private boolean deleted = false;
 
-    @Column(name = "summary_price_gross")
-    private BigDecimal summaryPriceGross;
-
-    @Column(name = "summary_price_net")
-    private BigDecimal summaryPriceNet;
-
     @OneToMany(mappedBy = "deviceIntake",cascade = {CascadeType.PERSIST,CascadeType.REMOVE})
     private List<Device> device = new ArrayList<>();
 
@@ -49,20 +43,21 @@ public class DeviceIntake {
     @JoinColumn(name = "user_id")
     private User user;
 
+    @OneToMany(fetch = FetchType.LAZY)
+    private List<Invoice> invoice = new ArrayList<>();
+
 
     public DeviceIntake() {
     }
 
-    public DeviceIntake(LocalDateTime createAt, DeviceStatus deviceStatus,
-                        boolean deleted, BigDecimal summaryPriceGross, BigDecimal summaryPriceNet,
-                        List<Device> device, Customer customer, User user) {
+    public DeviceIntake(LocalDateTime createAt, DeviceStatus deviceStatus, boolean deleted,
+                        List<Device> device, Customer customer, User user, List<Invoice> invoice) {
         this.createAt = createAt;
         this.deviceStatus = deviceStatus;
         this.deleted = deleted;
-        this.summaryPriceGross = summaryPriceGross;
-        this.summaryPriceNet = summaryPriceNet;
         this.device = device;
         this.customer = customer;
         this.user = user;
+        this.invoice = invoice;
     }
 }

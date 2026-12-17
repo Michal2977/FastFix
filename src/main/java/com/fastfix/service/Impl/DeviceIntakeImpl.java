@@ -12,10 +12,7 @@ import com.fastfix.exception.OrderCompletedException;
 import com.fastfix.mapper.DeviceIntakeMapper;
 import com.fastfix.mapper.MaterialMapper;
 import com.fastfix.mapper.MaterialsUsedMapper;
-import com.fastfix.repository.CustomerRepository;
-import com.fastfix.repository.DeviceIntakeRepository;
-import com.fastfix.repository.MaterialUsedRepository;
-import com.fastfix.repository.MaterialsRepository;
+import com.fastfix.repository.*;
 import com.fastfix.request.CompleteOrderRequest;
 import com.fastfix.request.RegisterAnOrderRequest;
 import com.fastfix.service.DeviceIntakeService;
@@ -43,15 +40,18 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
     private final MaterialUsedRepository materialUsedRepository;
     private final EmailServiceImpl emailService;
     private final MaterialsRepository materialsRepository;
+    private final InvoiceRepository invoiceRepository;
+    private final InvoicePdfServiceImpl invoicePdfService;
 
-    public DeviceIntakeImpl(AuthServiceImpl authService, DeviceIntakeRepository deviceIntakeRepository, CustomerRepository customerRepository, MaterialUsedRepository materialUsedRepository, EmailServiceImpl emailService, MaterialsRepository materialsRepository) {
+    public DeviceIntakeImpl(AuthServiceImpl authService, DeviceIntakeRepository deviceIntakeRepository, CustomerRepository customerRepository, MaterialUsedRepository materialUsedRepository, EmailServiceImpl emailService, MaterialsRepository materialsRepository, InvoiceRepository invoiceRepository, InvoicePdfServiceImpl invoicePdfService) {
         this.authService = authService;
         this.deviceIntakeRepository = deviceIntakeRepository;
-
         this.customerRepository = customerRepository;
         this.materialUsedRepository = materialUsedRepository;
         this.emailService = emailService;
         this.materialsRepository = materialsRepository;
+        this.invoiceRepository = invoiceRepository;
+        this.invoicePdfService = invoicePdfService;
     }
 
     @Transactional
@@ -237,13 +237,19 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
     @PreAuthorize("hasAnyRole('ADMIN','TECHNICIAN')")
     @Transactional
     @Override
-    public List<MaterialUsedDto> completeOrder(Long id, String email, CompleteOrderRequest request) throws MessagingException {
+    public List<MaterialUsedDto> completeOrder(Long id, String email, CompleteOrderRequest request) throws Exception {
 
         DeviceIntake deviceIntake = deviceIntakeRepository.getReferenceById(id);
+        if (deviceIntake.getDeviceStatus() == DeviceStatus.COMPLETED){
+            throw new OrderCompletedException("this Order has Been Completed");
+        }
         User user = authService.findByEmail(email);
         List<MaterialUsed> materialUsedList = new ArrayList<>();
 
         BigDecimal summaryPriceNet = BigDecimal.ZERO;
+        Invoice invoice = new Invoice();
+        invoice.setCreateAt(LocalDateTime.now());
+        invoice.setDeviceIntake(deviceIntake);
 
         for (MaterialUsedDto dto : request.getMaterialUsedDto()){
             Materials materials = materialsRepository.findById(dto.getMaterialsDto().getId()).
@@ -254,8 +260,8 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
             materialUsed.setTechnicianNote(dto.getTechnicianNote());
             materialUsed.setCompletedAt(LocalDateTime.now());
 
-            materialUsed.setCompletedBy(user);
-            materialUsed.setDeviceIntake(deviceIntake);
+            materialUsed.setCompletedBy(user.getId());
+            materialUsed.setDeviceIntake(deviceIntake.getId());
             materialUsed.setMaterials(materials);
 
             if (materials.getAmount().compareTo(dto.getAmountUsed()) < 0 ||
@@ -264,8 +270,11 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
             }
             materialUsedList.add(materialUsed);
             materials.setAmount(materials.getAmount().subtract(materialUsed.getAmountUsed()));
-
             BigDecimal materialsPrice  = materials.getPrice().multiply(dto.getAmountUsed());
+
+            invoice.getMaterialUsed().add(materialUsed);
+
+            materialUsed.setInvoice(invoice);
 
             summaryPriceNet = summaryPriceNet.add(materialsPrice);
 
@@ -275,17 +284,28 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
 
         summaryPriceNet = summaryPriceNet.setScale(2,RoundingMode.HALF_UP);
 
-        deviceIntake.setSummaryPriceGross(summaryPriceGross);
-        deviceIntake.setSummaryPriceNet(summaryPriceNet);
+
+        invoice.setSummaryPriceGross(summaryPriceGross);
+        invoice.setSummaryPriceNet(summaryPriceNet);
+        invoice.setDeviceIntake(deviceIntake);
+        invoice.setCustomer(deviceIntake.getCustomer());
+        deviceIntake.getInvoice().add(invoice);
+        invoice.setCompletedBy(user);
+        invoiceRepository.save(invoice);
+
+        byte[] pdf =  invoicePdfService.generateInvoicePdf(invoice);
+        invoice.setInvoicePdf(pdf);
+        invoiceRepository.save(invoice);
 
         if (deviceIntake.getCustomer().getCustomerEmail() != null && !deviceIntake.getCustomer().
                 getCustomerEmail().isBlank()){
             emailService.completeOrderNotificationEmail(user,deviceIntake.getCustomer().getCustomerFirstName(),
-                    deviceIntake.getCustomer().getCustomerEmail());
+                    deviceIntake.getCustomer().getCustomerEmail(),pdf,invoice.getId());
         }
-        if (deviceIntake.getDeviceStatus() == DeviceStatus.COMPLETED){
-            throw new OrderCompletedException("this Order has Been Completed");
-        }
+
+
+
+
         deviceIntake.setDeviceStatus(DeviceStatus.COMPLETED);
         materialUsedRepository.saveAll(materialUsedList);
         return materialUsedList.stream().map(MaterialsUsedMapper:: materialUsedDto).toList();

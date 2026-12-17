@@ -12,5 +12,5 @@ public interface EmailService {
     void warmNotification(Customer customer, String siteUrl) throws MessagingException;
     void changeEmployeeEmail(String siteUrl, String email,User admin ,User user) throws MessagingException;
     void startOderEmail(String email,String customerFirstName,User sender) throws MessagingException;
-    void completeOrderNotificationEmail(User from,String firstName,String email) throws MessagingException;
+    void completeOrderNotificationEmail(User from,String firstName,String email,byte[]pdf,Long invoiceId) throws MessagingException;
 }

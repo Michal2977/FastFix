@@ -39,9 +39,21 @@ function OrderDetails(){
         }
      }
      getOrder();
-    },[navigate])
+    },[navigate]);
 
-    
+      const openCv = (base64 : string) => {
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+
+        for(let i = 0; i < binary.length; i++){
+            bytes[i] = binary.charCodeAt(i);
+        }
+
+        const blob = new Blob([bytes],{type : "application/pdf"});
+        const url = URL.createObjectURL(blob);
+
+        window.open(url,"_blank");
+    };
     return (
         <div>
             {notFoundMessage && (
@@ -63,8 +75,20 @@ function OrderDetails(){
             <h1>Phone: {order.customerDto?.customerPhoneNumber}</h1>
             <h1>Email: {order.customerDto?.customerEmail}</h1>
             <h1>Pickup person: {order.customerDto?.customerPickupPerson}</h1>
-            <h1>Net: {order?.summaryPriceNet}</h1>
-             <h1>Gross: {order?.summaryPriceGross}</h1>
+            {order?.invoiceDto?.map((invoice : any) => (
+                <div key={invoice.id}>
+                    <button onClick={() => openCv(invoice.invoicePdf)}>
+    Open Invoice
+</button>
+                    
+                    <p>ukocznone przez : {invoice?.completedByFirstName}</p>
+                    <p>ukocznone przez : {invoice?.completedByLastName}</p>
+                    <p >{invoice?.customerFirstName}</p>
+                    <p >{invoice?.customerLastName}</p>
+                    <h1>Net : {invoice?.summaryPriceNet}</h1>
+                     <h1>Gross : {invoice?.summaryPriceGross}</h1>
+                </div>
+            ))}
             <label>Devices:</label>
             {order.deviceDto.map((device : any) => (
               <div key={device.id}>

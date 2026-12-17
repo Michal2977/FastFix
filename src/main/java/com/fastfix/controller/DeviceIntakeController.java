@@ -100,7 +100,7 @@ public class DeviceIntakeController {
 
     @PutMapping("/complete-order/{id}")
     public ResponseEntity<?> completeOrder(@PathVariable("id")Long id, Authentication authentication
-    , @Valid @RequestPart("request")CompleteOrderRequest request) throws MessagingException {
+    , @Valid @RequestPart("request")CompleteOrderRequest request) throws Exception {
             deviceIntake.completeOrder(id,authentication.getName(),request);
             return ResponseEntity.ok().body(new ApiResponse("Order Successfully Completed – FastFix"));
 

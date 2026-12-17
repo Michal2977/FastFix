@@ -33,28 +33,33 @@ public class MaterialUsed {
     @Column(name = "completed_at",nullable = false)
     private LocalDateTime completedAt;
 
-    @ManyToOne
-    @JoinColumn(name = "completed_by",nullable = false)
-    private User completedBy;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "device_intake_id",nullable = false)
-    private DeviceIntake deviceIntake;
+    @Column(name = "completed_by",nullable = false)
+    private Long completedBy;
+
+
+    @Column(name = "device_intake_id",nullable = false)
+    private Long deviceIntake;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "materials_id",nullable = false)
     private  Materials materials;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "invoice_id")
+    private Invoice invoice;
+
     public MaterialUsed() {
     }
 
     public MaterialUsed(BigDecimal amountUsed, String technicianNote,
-                        LocalDateTime completedAt, User completedBy, DeviceIntake deviceIntake, Materials materials) {
+                        LocalDateTime completedAt, Long completedBy, Long deviceIntake, Materials materials, Invoice invoice) {
         this.amountUsed = amountUsed;
         this.technicianNote = technicianNote;
         this.completedAt = completedAt;
         this.completedBy = completedBy;
         this.deviceIntake = deviceIntake;
         this.materials = materials;
+        this.invoice = invoice;
     }
 }

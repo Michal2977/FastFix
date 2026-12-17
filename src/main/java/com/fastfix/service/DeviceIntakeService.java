@@ -22,7 +22,7 @@ public interface DeviceIntakeService {
     long countAllOrders();
     DeviceIntakeDto orderDetailsById(Long id);
     DeviceIntakeDto startOrder(Long id,String email) throws MessagingException;
-    List<MaterialUsedDto> completeOrder(Long id, String email, CompleteOrderRequest request) throws MessagingException;
+    List<MaterialUsedDto> completeOrder(Long id, String email, CompleteOrderRequest request) throws Exception;
     void softDeleteDeviceIntake(Long id);
     Page<DeviceIntakeDto> findAllSoftDeletedOrders(Pageable pageable,String search);
     Long countAllSoftDeletedOrders();

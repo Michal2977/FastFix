@@ -24,18 +24,20 @@ public class MaterialUsedDto {
     @NotNull
     private LocalDateTime completedAt;
     @NotNull
-    private UserDto completedBy;
+    private Long completedBy;
     @NotNull
-    private DeviceIntakeDto deviceIntakeDto;
+    private Long deviceIntakeDto;
     @NotNull
     private MaterialsDto materialsDto;
+
+
 
 
     public MaterialUsedDto() {
     }
 
-    public MaterialUsedDto( BigDecimal amountUsed,
-                           String technicianNote, LocalDateTime completedAt, UserDto completedBy, DeviceIntakeDto deviceIntakeDto, MaterialsDto materialsDto) {
+    public MaterialUsedDto(BigDecimal amountUsed, String technicianNote,
+                           LocalDateTime completedAt, Long completedBy, Long deviceIntakeDto, MaterialsDto materialsDto) {
         this.amountUsed = amountUsed;
         this.technicianNote = technicianNote;
         this.completedAt = completedAt;

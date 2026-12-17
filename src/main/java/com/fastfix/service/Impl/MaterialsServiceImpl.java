@@ -72,7 +72,7 @@ public class MaterialsServiceImpl implements MaterialsService {
         materials.setPrice(request.getPrice());
         materials.setCurrency(request.getCurrency());
         materials.setCreateAt(LocalDateTime.now());
-        materials.setUser(user);
+        materials.setUser(user.getId());
 
 
         if (file != null && !file.isEmpty()){

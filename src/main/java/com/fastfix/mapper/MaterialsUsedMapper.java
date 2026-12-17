@@ -8,8 +8,9 @@ public class MaterialsUsedMapper {
     public static MaterialUsedDto materialUsedDto(MaterialUsed materialUsed){
         return new MaterialUsedDto(materialUsed.getAmountUsed(),
                 materialUsed.getTechnicianNote(),
-                materialUsed.getCompletedAt(),UserMapper.userDto(materialUsed.getCompletedBy()),
-                DeviceIntakeMapper.deviceIntakeDto(materialUsed.getDeviceIntake()),
+                materialUsed.getCompletedAt(),
+                materialUsed.getCompletedBy(),
+                materialUsed.getDeviceIntake(),
                 MaterialMapper.materialsDto(materialUsed.getMaterials()));
     }
 }

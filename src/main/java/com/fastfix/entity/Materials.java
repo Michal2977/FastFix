@@ -59,9 +59,8 @@ public class Materials {
     @Column(columnDefinition = "MEDIUMBLOB")
     private byte[] picture;
 
-    @JoinColumn(name = "user_id",nullable = false)
-    @ManyToOne(fetch = FetchType.LAZY)
-    private User user;
+    @Column(name = "user_id",nullable = false)
+    private Long user;
 
     @Column(name = "currency",nullable = false)
     @Enumerated(EnumType.STRING)
@@ -74,7 +73,7 @@ public class Materials {
     }
 
     public Materials(String name, String description, LocalDateTime createAt, BigDecimal amount, MaterialUnit materialUnit
-            , BigDecimal packageSize, MaterialUnit packageUnit, BigDecimal price, byte[] picture, User user,
+            , BigDecimal packageSize, MaterialUnit packageUnit, BigDecimal price, byte[] picture, Long user,
                      Currency currency, List<Delivery> delivery) {
         this.name = name;
         this.description = description;
