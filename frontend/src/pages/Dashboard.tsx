@@ -20,6 +20,7 @@ function Dashboard(){
     const [countAllManagers,setCountAllManagers] = useState(0);
     const [countAllTechnician,setCountAllTechnician] = useState(0);   
     const [countAllEmployees,setCountAllEmployees] = useState(0); 
+    const [countAllClosedOrders,setCountClosedOrders] = useState(0);
 
    
     const [loading ,setLoading] = useState(true);
@@ -44,13 +45,14 @@ function Dashboard(){
             setUser(data);
  
             const [allResponse,acceptedResponse,inProgressResponse,completedResponse,
-                materialsResponse,softDeletedResponse]= await Promise.all([
+                materialsResponse,softDeletedResponse,closedResponse]= await Promise.all([
                 fetch(`${API_URL}/api/count-all`,{credentials : "include"}),
                 fetch(`${API_URL}/api/count-accepted`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-in-progress`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-completed`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-materials`,{credentials  : "include"}),
                 fetch(`${API_URL}/api/count-soft-deleted`,{credentials  : "include"}),
+                fetch(`${API_URL}/api/count-closed`,{credentials : "include"})
             ])
            const all = await allResponse.json();
            const accepted = await acceptedResponse.json();
@@ -58,6 +60,7 @@ function Dashboard(){
            const completed = await completedResponse.json();
            const materials = await materialsResponse.json();
            const deleted = await softDeletedResponse.json();
+           const closed = await closedResponse.json();
 
           
            
@@ -67,6 +70,7 @@ function Dashboard(){
            setCountCompletedOrders(completed);
            setCountAllMaterials(materials);
            setAllCountSoftDeleted(deleted);
+           setCountClosedOrders(closed);
 
 
         }catch(error){
@@ -153,7 +157,7 @@ function Dashboard(){
              countCompletedOrders={countCompletedOrders} countAllOrders={countAllOrders} countAllMaterials={countAllMaterials}
              countAllAdmins = {countAllAdmins} countAllReceptionist={countAllReceptionist} countAllManagers={countAllManagers}
              countAllTechnician={countAllTechnician} countAllEmployees = {countAllEmployees} 
-             countAllSoftDeleted={countAllSoftDeleted} />
+             countAllSoftDeleted={countAllSoftDeleted} countAllClosedOrders={countAllClosedOrders} />
  
             </div>
         ) : (

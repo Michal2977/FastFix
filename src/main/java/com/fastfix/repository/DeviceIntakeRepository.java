@@ -17,7 +17,7 @@ public interface DeviceIntakeRepository extends JpaRepository<DeviceIntake,Long>
     @Query(value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device  " +
             " JOIN FETCH d.customer c WHERE d.deleted = false  ORDER BY d.createAt DESC "
     ,countQuery = "SELECT COUNT(d) FROM DeviceIntake d WHERE d.deleted = false AND " +
-            " d.deviceStatus IN('ACCEPTED','IN_PROGRESS','COMPLETED')")
+            " d.deviceStatus IN('ACCEPTED','IN_PROGRESS','COMPLETED','CLOSED')")
     Page<DeviceIntake> findAllWithDevice(Pageable pageable);
 
     @Query(value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer WHERE d.deleted = true " +
@@ -41,6 +41,16 @@ public interface DeviceIntakeRepository extends JpaRepository<DeviceIntake,Long>
             "(LOWER(c.customerFirstName) LIKE LOWER (CONCAT('%', :search , '%'))" +
             "OR CAST (d.id AS string) = :search)")
     Page<DeviceIntake> searchAllAcceptedOrders(@Param("search")String search,Pageable pageable);
+
+    @Query(value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer " +
+            "WHERE d.deleted = false AND d.deviceStatus = 'CLOSED' ORDER BY d.createAt DESC"
+    ,countQuery = "SELECT COUNT(d) FROM DeviceIntake d WHERE d.deviceStatus = 'CLOSED'")
+    Page<DeviceIntake> findAllClosedOrders(Pageable pageable);
+
+    @Query("SELECT d FROM DeviceIntake d JOIN d.customer c WHERE d.deleted = false AND  d.deviceStatus = 'CLOSED' AND " +
+            "(LOWER(c.customerFirstName) LIKE LOWER (CONCAT('%', :search , '%'))" +
+            "OR CAST (d.id AS string) = :search)")
+    Page<DeviceIntake> searchAllClosedOrders(@Param("search")String search,Pageable pageable);
 
     @Query( value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer WHERE d.deviceStatus = 'IN_PROGRESS'" +
             "ORDER BY d.createAt DESC",countQuery = "SELECT COUNT(d) FROM DeviceIntake d WHERE d.deviceStatus = 'IN_PROGRESS'")
@@ -79,6 +89,9 @@ public interface DeviceIntakeRepository extends JpaRepository<DeviceIntake,Long>
     @Query("SELECT COUNT(d) FROM DeviceIntake d WHERE d.deleted = false AND " +
             "d.deviceStatus IN ('COMPLETED','ACCEPTED','IN_PROGRESS')")
     long countAllOrders();
+
+    @Query("SELECT COUNT(d) FROM DeviceIntake d WHERE d.deleted = false AND d.deviceStatus = 'CLOSED'")
+    long countAllClosedOrders();
 
 
 

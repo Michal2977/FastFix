@@ -4,6 +4,7 @@ import com.fastfix.dto.UserDto;
 import com.fastfix.entity.User;
 import com.fastfix.request.ChangeAccountDataRequest;
 import com.fastfix.request.CreateNewEmployeeRequest;
+import com.fastfix.request.FireEmployeeRequest;
 import jakarta.mail.MessagingException;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,4 +22,5 @@ public interface AuthService {
     User findByPasswordToken(String token);
     void resetPassword(String newPassword,User user);
     boolean verifyTurnstile(String token);
+    UserDto fireEmployee(Long id, FireEmployeeRequest request);
 }

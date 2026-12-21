@@ -35,4 +35,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage()));
     }
 
+    @ExceptionHandler(InvalidStatusException.class)
+    public ResponseEntity<?> handlerInvalidStatusException(InvalidStatusException e){
+        return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage()));
+    }
+
 }

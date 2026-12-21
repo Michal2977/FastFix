@@ -29,4 +29,8 @@ public interface DeviceIntakeService {
     void  recoverOrder(Long id);
     void hardDelete(Long id);
     void returnOrderToAccepted(Long id);
+    void closeOrder(Long id,String email) throws MessagingException;
+    Page<DeviceIntakeDto> findAllClosedOrders(Pageable pageable,String search);
+    long countAllClosedOrders();
+
 }

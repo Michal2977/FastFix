@@ -7,6 +7,7 @@ import com.fastfix.exception.InvalidFileException;
 import com.fastfix.exception.UserUpdateConflictException;
 import com.fastfix.request.ChangeAccountDataRequest;
 import com.fastfix.request.CreateNewEmployeeRequest;
+import com.fastfix.request.FireEmployeeRequest;
 import com.fastfix.request.LoginRequest;
 import com.fastfix.response.ApiResponse;
 import com.fastfix.response.JWTResponse;
@@ -206,6 +207,12 @@ public class AuthController {
       }catch (Exception e){
           return ResponseEntity.internalServerError().body(new ApiResponse("Something Went Wrong Try again Later"));
       }
+    }
+
+    @PutMapping("/fire-employee/{id}")
+    public ResponseEntity<?> fireEmployee(@PathVariable("id")Long id,@Valid @RequestBody FireEmployeeRequest request){
+        authService.fireEmployee(id,request);
+        return ResponseEntity.ok().body(new ApiResponse("Employee has been successfully terminated"));
     }
 
 

@@ -18,10 +18,6 @@ function AcceptedOrders() {
     const [search,setSearch] = useState("");
     const [user,setUser] = useState<any>(null);
     
-  
-
-
-
     
     useEffect(() => {
         const findOrders = async() => {

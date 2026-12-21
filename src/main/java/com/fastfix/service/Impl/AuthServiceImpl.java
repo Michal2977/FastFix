@@ -11,9 +11,11 @@ import com.fastfix.repository.RoleRepository;
 import com.fastfix.repository.UserRepository;
 import com.fastfix.request.ChangeAccountDataRequest;
 import com.fastfix.request.CreateNewEmployeeRequest;
+import com.fastfix.request.FireEmployeeRequest;
 import com.fastfix.response.TurnStileResponse;
 import com.fastfix.service.AuthService;
 import jakarta.mail.MessagingException;
+import jakarta.transaction.Transactional;
 import net.bytebuddy.utility.RandomString;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -250,5 +252,15 @@ public class AuthServiceImpl implements AuthService {
         user.setExpiresAt(null);
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
+    }
+
+    @Transactional
+    @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public UserDto fireEmployee(Long id, FireEmployeeRequest request){
+      User user = userRepository.getReferenceById(id);
+      user.setFired(true);
+      user.setTerminationReason(request.getTerminationReason());
+      return UserMapper.userDto(user);
     }
 }

@@ -24,6 +24,7 @@ import CompletedOrder from "./pages/Complete-Order";
 import AllSoftDelted from "./pages/All-Soft-Deleted";
 import MaterialDelivery from "./pages/Material-Delivery";
 import DeliveryDetails from "./pages/Delivery-Details";
+import ClosedOrders from "./pages/Closed-Orders";
 
 
 function App() {
@@ -58,6 +59,7 @@ function App() {
       <Route path="/dashboard/all-deleted" element={<AllSoftDelted/>} />
       <Route path="/dashboard/all-materials/delivery-material/:id" element={<MaterialDelivery/>} />
       <Route path="/dashboard/delivery-details/:id" element={<DeliveryDetails/>} />
+      <Route path="/dashboard/closed-orders" element={<ClosedOrders/>} />
 
      </Routes>
     </BrowserRouter>

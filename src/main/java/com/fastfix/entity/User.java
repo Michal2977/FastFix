@@ -61,6 +61,13 @@ public class User {
     @Column(name = "expires_at")
     private LocalDateTime expiresAt;
 
+    @Column(name = "fired",nullable = false)
+    public boolean fired = false;
+
+    @Column(name = "termination_reason")
+    @Size(max = 100)
+    private String terminationReason;
+
     @ManyToMany(fetch = FetchType.EAGER,cascade = CascadeType.DETACH)
     @JoinTable(name = "users_roles", joinColumns = @JoinColumn(name = "user_id"),
     inverseJoinColumns = @JoinColumn(name = "role_id"))
@@ -77,7 +84,8 @@ public class User {
 
     public User(String firstName, String lastName, String email, String password, byte[] picture,
                 String alternativeEmail, String verificationCode, String verificationToken, LocalDateTime createAt,
-                LocalDateTime expiresAt, Set<Role> role, List<DeviceIntake> deviceIntake) {
+                LocalDateTime expiresAt, Set<Role> role, List<DeviceIntake> deviceIntake,boolean fired,
+                String terminationReason) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
@@ -90,6 +98,8 @@ public class User {
         this.expiresAt = expiresAt;
         this.role = role;
         this.deviceIntake = deviceIntake;
+        this.fired = fired;
+        this.terminationReason = terminationReason;
     }
 
     public void createRole(Role role){

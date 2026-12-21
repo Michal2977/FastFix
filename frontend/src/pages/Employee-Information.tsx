@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { API_URL } from "../../config";
 
@@ -11,9 +11,14 @@ function EmployeeInformation(){
     const {id} = useParams();
     const [failedText,setFailedText] = useState("");
     const [loading,setLoading] = useState(true);
+    const [terminationReason,setTerminationReason] = useState("");
+    const [user,setUser] = useState<any>();
+    const [successMessage,setSuccessMessage] = useState("");
 
+
+
+  
     useEffect(() => {
-
     const getEmployee = async() => {
         try{
             const response = await fetch(`${API_URL}/api/get-employee/${id}`,{
@@ -40,6 +45,58 @@ function EmployeeInformation(){
 
     },[navigate]);
 
+    useEffect(() => {
+      const getUser = async() => {
+        const response = await fetch(`${API_URL}/api/auth/account-information`,{
+          credentials : "include"
+        });
+        const data = await response.json();
+        setUser(data);
+      }
+      getUser();
+    },[]);
+    const admin = user?.roleDto?.some((role : {role : string}) => role.role === "ADMIN");
+    const manager = user?.roleDto?.some((role : {role : string}) => role.role === "MANAGER");
+    
+    const getCsrfToken = () => {return document.cookie.split("; ").find(row => row.startsWith("XSRF-TOKEN="))?.split("=")[1]};
+
+    const terminateEmployee = async(e : React.SyntheticEvent<HTMLFormElement>) => {
+      e.preventDefault();
+    if(!user && (!admin || !manager)){
+      navigate("/login");
+      return;
+    }
+      try{
+       const csrfToken = getCsrfToken();
+       const response = await fetch(`${API_URL}/api/auth/fire-employee/${employee.id}`,{
+        credentials : "include",
+        method : "PUT",
+        headers : {"Content-Type" : "application/json", "X-XSRF-TOKEN" : csrfToken ?? ""},
+        body : JSON.stringify({terminationReason})
+       });
+
+       if(response.status === 401){
+        navigate("/login");
+        return;
+       }
+       const text = await response.json();
+
+       if(response.ok){
+        setSuccessMessage(text.message);
+        setEmployee((prev: any) => prev ? {
+          ...prev,fired : true,
+          terminationReason
+        } : prev);
+        setTimeout(() => {
+          setSuccessMessage("");
+          setTerminationReason("");
+        },3000);
+       }
+      }catch(error){
+        console.log(error);
+      }
+    }
+
     return(
         <div>
          {failedText && (
@@ -48,6 +105,9 @@ function EmployeeInformation(){
          <button onClick={() => navigate("/dashboard/all-employees")}> Return to Employee list </button>
            </div>
          )}   
+         {successMessage && (
+          <h1>{successMessage}</h1>
+         )};
          {loading ? <p>Loading...</p> : employee ? (
             <div>
                     <table className="table">
@@ -58,6 +118,7 @@ function EmployeeInformation(){
       <th scope="col">Last Name</th>
       <th scope="col">email</th>
       <th scope="col">device Intake</th>
+      <th scope="col">Terminate Employee</th>
     </tr>
   </thead>
   <tbody>
@@ -67,6 +128,23 @@ function EmployeeInformation(){
       <td>{employee?.firstName}</td>
       <td>{employee?.lastName}</td>
       <td>{employee?.email}</td>
+       <td>{employee?.fired === true ?(
+        <>
+           <span>Employee has been terminated</span>
+           <span>{employee?.terminationReason}</span>
+           </>
+       ) : (
+        <span>Account Active</span>
+       )}</td>
+       <td>
+      {user && (admin || manager) && (
+        <form onSubmit={terminateEmployee}>
+          <textarea placeholder="terminate reason(optional)" value={terminationReason} maxLength={100} 
+          onChange={(e) => setTerminationReason(e.target.value)}></textarea>
+          <button type="submit" className="btn btn-danger" >Termiante employee</button>
+        </form>
+      )}
+      </td>
       <td>
         <div >
            

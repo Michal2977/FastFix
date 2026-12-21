@@ -6,6 +6,7 @@ import com.fastfix.dto.MaterialUsedDto;
 import com.fastfix.dto.MaterialsDto;
 import com.fastfix.entity.*;
 import com.fastfix.enums.DeviceStatus;
+import com.fastfix.exception.InvalidFileException;
 import com.fastfix.exception.NotFoundException;
 import com.fastfix.exception.OrderCannotBeDeletedException;
 import com.fastfix.exception.OrderCompletedException;
@@ -322,6 +323,41 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
 
     }
 
+    @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','RECEPTIONIST')")
+    @Override
+    public void closeOrder(Long id,String email) throws MessagingException {
+
+      DeviceIntake deviceIntake = deviceIntakeRepository.getReferenceById(id);
+
+      User user = authService.findByEmail(email);
+
+      if (deviceIntake.getCustomer().getCustomerEmail() != null &&
+      !deviceIntake.getCustomer().getCustomerEmail().isBlank()){
+       emailService.closeOrderByEmployee(user,deviceIntake.getCustomer().getCustomerFirstName(),
+               deviceIntake.getCustomer().getCustomerEmail());
+      }
+      if (deviceIntake.getDeviceStatus() != DeviceStatus.COMPLETED){
+        throw new InvalidFileException("Only completed orders can be closed");
+      }
+
+      deviceIntake.setDeviceStatus(DeviceStatus.CLOSED);
+    }
+
+    @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER','RECEPTIONIST','TECHNICIAN')")
+    public Page<DeviceIntakeDto> findAllClosedOrders(Pageable pageable,String search){
+        if (search == null || search.isBlank()){
+            return deviceIntakeRepository.findAllClosedOrders(pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
+        }
+        return deviceIntakeRepository.searchAllClosedOrders(search,pageable).map(DeviceIntakeMapper :: deviceIntakeDto);
+    }
+
+    @Override
+    @PreAuthorize("isAuthenticated()")
+    public long countAllClosedOrders(){
+        return deviceIntakeRepository.countAllClosedOrders();
+    }
 }
 
 

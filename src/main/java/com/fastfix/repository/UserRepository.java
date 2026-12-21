@@ -1,5 +1,6 @@
 package com.fastfix.repository;
 
+import com.fastfix.dto.UserDto;
 import com.fastfix.entity.DeviceIntake;
 import com.fastfix.entity.User;
 import org.springframework.data.domain.Page;
@@ -49,6 +50,13 @@ public interface UserRepository  extends JpaRepository<User,Long> {
 
     @Query("SELECT COUNT (DISTINCT u) FROM User u JOIN u.role r WHERE r.role = 'RECEPTIONIST'")
     long countByRoleReceptionist();
+
+
+    @Query("SELECT u FROM User u WHERE u.fired = true")
+    Page<User> findAllTerminatedEmployees(Pageable pageable);
+
+//    @Query("SELECT DISTINCT u FROM User u WHERE u.fired = true  LEFT JOIN u.role r WHERE LOWER u.firstName")
+//    Page<User> searchAllTerminatedEmployees(Pageable pageable,@Param("search") String search);
 
 
 

@@ -139,6 +139,24 @@ public class DeviceIntakeController {
     public ResponseEntity<?> returnOrderToAccepted(@PathVariable("id")Long id){
        deviceIntake.returnOrderToAccepted(id);
        return ResponseEntity.ok().body(new ApiResponse("Current Order has been back to Accepted"));
-
     }
+
+    @PutMapping("/close-order/{id}")
+    public ResponseEntity<?> closeOrderByEmployee(@PathVariable("id")Long id,Authentication authentication) throws MessagingException {
+        deviceIntake.closeOrder(id,authentication.getName());
+        return ResponseEntity.ok().body(new ApiResponse("The order has been successfully closed"));
+    }
+
+    @GetMapping("/count-closed")
+    public ResponseEntity<?> countAllClosedOrders(){
+        return ResponseEntity.ok().body(deviceIntake.countAllClosedOrders());
+    }
+
+    @GetMapping("/closed-orders")
+    public ResponseEntity<?> findAllClosedOrders(@PageableDefault(value = 10)Pageable pageable,
+                                                 @RequestParam(value = "search",required = false)String search){
+        return ResponseEntity.ok().body(deviceIntake.findAllClosedOrders(pageable,search));
+    }
+
+
 }

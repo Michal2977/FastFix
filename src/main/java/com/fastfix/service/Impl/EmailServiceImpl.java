@@ -152,4 +152,23 @@ public class EmailServiceImpl implements EmailService {
         helper.addAttachment("Invoice-" + invoiceId + ".pdf",new ByteArrayResource(pdf));
         javaMailSender.send(message);
     }
+
+    @Override
+    @Async
+    public void closeOrderByEmployee(User from,String customerFirstName,String email) throws MessagingException {
+        MimeMessage message = javaMailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message,true);
+
+        Context context = new Context();
+        context.setVariable("customerFirstName",customerFirstName);
+
+        String htmlContext = templateEngine.process("email/close_order.html",context);
+
+        helper.setFrom(from.getEmail());
+        helper.setTo(email);
+        helper.setText(htmlContext,true);
+        helper.setSubject("Your Order Has Been Successfully Closed – FastFix");
+
+        javaMailSender.send(message);
+    }
 }
