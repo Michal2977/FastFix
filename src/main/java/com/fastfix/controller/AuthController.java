@@ -3,6 +3,7 @@ package com.fastfix.controller;
 import com.fastfix.Util.Utility;
 import com.fastfix.entity.User;
 import com.fastfix.exception.EmailUpdateException;
+import com.fastfix.exception.EmployeeTerminatedException;
 import com.fastfix.exception.InvalidFileException;
 import com.fastfix.exception.UserUpdateConflictException;
 import com.fastfix.request.ChangeAccountDataRequest;
@@ -18,6 +19,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
@@ -61,10 +64,9 @@ public class AuthController {
         User user = authService.findByEmail(loginRequest.getEmail());
 
         if (user == null || !authService.passwordMatches(loginRequest.getPassword(),user)){
-
             return ResponseEntity.badRequest().body(new ApiResponse("Incorrect Data"));
         }
-
+       authService.employeeTerminated(user.getEmail());
         String token = jwtService.generateToken(user.getEmail());
         ResponseCookie cookie = ResponseCookie.from("token", token).httpOnly(true).secure(false)
                 .sameSite("LAX").path("/").maxAge(Duration.ofHours(24)).build();
@@ -207,12 +209,6 @@ public class AuthController {
       }catch (Exception e){
           return ResponseEntity.internalServerError().body(new ApiResponse("Something Went Wrong Try again Later"));
       }
-    }
-
-    @PutMapping("/fire-employee/{id}")
-    public ResponseEntity<?> fireEmployee(@PathVariable("id")Long id,@Valid @RequestBody FireEmployeeRequest request){
-        authService.fireEmployee(id,request);
-        return ResponseEntity.ok().body(new ApiResponse("Employee has been successfully terminated"));
     }
 
 

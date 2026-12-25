@@ -40,4 +40,9 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(new ApiResponse(e.getMessage()));
     }
 
+    @ExceptionHandler(EmployeeTerminatedException.class)
+    public ResponseEntity<?> handlesEmployeeTerminatedException(EmployeeTerminatedException e){
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ApiResponse(e.getMessage()));
+    }
+
 }

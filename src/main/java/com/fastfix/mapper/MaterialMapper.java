@@ -15,7 +15,8 @@ public class MaterialMapper {
         return  new MaterialsDto(materials.getId(),materials.getName(),materials.getDescription(),
                materials.getAmount(),materials.getMaterialUnit(),materials.getPackageSize(),
                 materials.getPackageUnit(),materials.getPrice(),base64Picture,
-                materials.getUser(),materials.getCurrency(),
-                materials.getDelivery().stream().map(Delivery :: getId).toList());
+                materials.getUser().getId(),materials.getCurrency(),
+                materials.getDelivery().stream().map(Delivery :: getId).toList(),
+                materials.deleted,materials.getUser().getEmail());
     }
 }

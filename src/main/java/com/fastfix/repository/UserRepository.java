@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface UserRepository  extends JpaRepository<User,Long> {
 
@@ -29,34 +31,48 @@ public interface UserRepository  extends JpaRepository<User,Long> {
 
     boolean existsByEmail(String email);
 
-    @Query("SELECT DISTINCT u FROM User u LEFT JOIN  u.role r WHERE LOWER(u.firstName) LIKE LOWER(CONCAT('%',:search ,'%')) OR " +
+    @Query("SELECT DISTINCT u FROM User u LEFT JOIN  u.role r WHERE u.fired = false AND" +
+            "(LOWER(u.firstName) LIKE LOWER(CONCAT('%',:search ,'%')) OR " +
             "LOWER(u.lastName) LIKE LOWER(CONCAT('%', :search, '%'))" +
             "OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%'))" +
             "OR LOWER(r.role) LIKE LOWER(CONCAT('%', :search, '%'))" +
-            "OR LOWER(CAST(u.id AS string)) LIKE LOWER(CONCAT('%', :search , '%'))")
+            "OR LOWER(CAST(u.id AS string)) LIKE LOWER(CONCAT('%', :search , '%')))")
       Page<User> searchAllEmployees(@Param("search")String search, Pageable pageable);
 
-    @Query("SELECT COUNT(u) FROM User u ")
+    @Query("SELECT u FROM User u WHERE u.fired = false")
+    Page<User> findAllEmployees(Pageable pageable);
+
+    @Query("SELECT COUNT(u) FROM User u WHERE u.fired = false ")
     long countsAllEmployees();
 
-    @Query("SELECT COUNT(DISTINCT u) FROM User u JOIN  u.role r WHERE r.role = 'ADMIN'")
+    @Query("SELECT COUNT(DISTINCT u) FROM User u JOIN  u.role r WHERE u.fired = false AND (r.role = 'ADMIN')")
     long countsByRoleAdmin();
 
-    @Query("SELECT COUNT(DISTINCT u) FROM User u JOIN u.role r WHERE r.role = 'MANAGER'")
+    @Query("SELECT COUNT(DISTINCT u) FROM User u JOIN u.role r WHERE u.fired = false AND (r.role = 'MANAGER')")
     long countsByRoleManager();
 
-    @Query("SELECT COUNT (DISTINCT u) FROM User u JOIN u.role r WHERE r.role = 'TECHNICIAN'")
+    @Query("SELECT COUNT (DISTINCT u) FROM User u JOIN u.role r WHERE u.fired = false AND (r.role = 'TECHNICIAN')")
     long countByRoleTechnician();
 
-    @Query("SELECT COUNT (DISTINCT u) FROM User u JOIN u.role r WHERE r.role = 'RECEPTIONIST'")
+    @Query("SELECT COUNT (DISTINCT u) FROM User u JOIN u.role r WHERE u.fired = false AND (r.role = 'RECEPTIONIST')")
     long countByRoleReceptionist();
 
 
     @Query("SELECT u FROM User u WHERE u.fired = true")
     Page<User> findAllTerminatedEmployees(Pageable pageable);
 
-//    @Query("SELECT DISTINCT u FROM User u WHERE u.fired = true  LEFT JOIN u.role r WHERE LOWER u.firstName")
-//    Page<User> searchAllTerminatedEmployees(Pageable pageable,@Param("search") String search);
+    @Query("SELECT DISTINCT u FROM User u  LEFT JOIN u.role r WHERE u.fired = true  AND(LOWER(u.firstName) LIKE " +
+            "LOWER(CONCAT('%' , :search, '%'))OR LOWER(u.lastName) LIKE LOWER(CONCAT('%',:search,'%'))OR " +
+            "LOWER (u.email) LIKE LOWER (CONCAT('%', :search,'%'))OR " +
+            "LOWER (r.role) LIKE LOWER(CONCAT('%',:search,'%'))" +
+            "OR LOWER(CAST(u.id AS string))LIKE LOWER(CONCAT('%',:search,'%')))")
+    Page<User> searchAllTerminatedEmployees(Pageable pageable,@Param("search") String search);
+
+    @Query("SELECT COUNT(u) FROM User u WHERE u.fired = true")
+    long countAllFiredEmployees();
+
+    @Query("SELECT u FROM User u WHERE u.fired = false ")
+    List<User> findAllUsers();
 
 
 

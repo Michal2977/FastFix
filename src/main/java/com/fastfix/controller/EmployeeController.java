@@ -6,6 +6,7 @@ import com.fastfix.exception.InvalidFileException;
 import com.fastfix.exception.NotFoundException;
 import com.fastfix.exception.UserUpdateConflictException;
 import com.fastfix.request.ChangeEmployeeDataRequest;
+import com.fastfix.request.FireEmployeeRequest;
 import com.fastfix.response.ApiResponse;
 import com.fastfix.service.EmployeeService;
 import com.fastfix.service.Impl.EmployeeServiceImpl;
@@ -89,6 +90,29 @@ public class EmployeeController {
             return ResponseEntity.internalServerError().body(new ApiResponse("Something Went Wrong Try Again Later"));
         }
     }
+    @PutMapping("/fire-employee/{id}")
+    public ResponseEntity<?> fireEmployee(@PathVariable("id")Long id,@Valid @RequestBody FireEmployeeRequest request){
+        employeeService.fireEmployee(id,request);
+        return ResponseEntity.ok().body(new ApiResponse("Employee has been successfully terminated"));
+    }
+
+    @GetMapping("/count-fired")
+    public ResponseEntity<?> countAllFiredEmployees(){
+        return ResponseEntity.ok().body(employeeService.countAllTerminatedEmployees());
+    }
+
+    @GetMapping("/terminated-employees")
+    public ResponseEntity<?> findAllTerminatedEmployees(@PageableDefault(value = 10)Pageable pageable,
+                                                        @RequestParam(value = "search",required = false)String search){
+        return ResponseEntity.ok().body(employeeService.findAllTerminatedEmployees(pageable,search));
+    }
+
+    @PutMapping("/recover-employee/{id}")
+    public ResponseEntity<?> recoverEmployee(@PathVariable("id")Long id){
+        employeeService.recoverEmployee(id);
+        return ResponseEntity.ok().body(new ApiResponse("Employee has been successfully recovered"));
+    }
+
 
 
 

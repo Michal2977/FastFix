@@ -72,7 +72,7 @@ public class MaterialsServiceImpl implements MaterialsService {
         materials.setPrice(request.getPrice());
         materials.setCurrency(request.getCurrency());
         materials.setCreateAt(LocalDateTime.now());
-        materials.setUser(user.getId());
+        materials.setUser(user);
 
 
         if (file != null && !file.isEmpty()){
@@ -107,9 +107,24 @@ public class MaterialsServiceImpl implements MaterialsService {
     @Override
     public Page<MaterialsDto> findAllMaterials(Pageable pageable,String search){
         if (search == null || search.isBlank()){
-            return materialsRepository.findAll(pageable).map(MaterialMapper :: materialsDto);
+            return materialsRepository.findAllMaterials(pageable).map(MaterialMapper :: materialsDto);
         }
         return materialsRepository.searchByName(search,pageable).map(MaterialMapper :: materialsDto);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @Override
+    public Page<MaterialsDto> findAllDeletedMaterials(Pageable pageable, String search){
+        if (search == null || search.isBlank()){
+            return materialsRepository.findAllDeletedMaterials(pageable).map(MaterialMapper :: materialsDto);
+        }
+        return materialsRepository.searchAllDeletedMaterials(search,pageable).map(MaterialMapper :: materialsDto);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @Override
+    public Long countAllDeletedMaterials(){
+        return materialsRepository.countAllDeletedMaterials();
     }
 
 
@@ -206,5 +221,22 @@ public class MaterialsServiceImpl implements MaterialsService {
         Delivery delivery = deliveryRepository.findById(id).orElseThrow(() -> new NotFoundException("Could not found any " +
                 "delivery with this number"));
         return DeliveryMapper.deliveryDto(delivery);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @Override
+    public MaterialsDto softDeleteMaterial(Long id){
+        Materials materials = materialsRepository.getReferenceById(id);
+        materials.setDeleted(true);
+        materialsRepository.save(materials);
+        return MaterialMapper.materialsDto(materials);
+    }
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @Override
+    public MaterialsDto recoverSoftDeletedMaterial(Long id){
+        Materials materials = materialsRepository.getReferenceById(id);
+        materials.setDeleted(false);
+        materialsRepository.save(materials);
+        return MaterialMapper.materialsDto(materials);
     }
 }

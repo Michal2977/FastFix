@@ -23,8 +23,7 @@ function AllMaterials(){
    useEffect(() => {
     const getMaterials = async() => {
         try{
-      const response = await fetch(`${API_URL}/api/all-materials?page=${page}&size=${pageSize}
-        &search=${encodeURIComponent(search)}`,{
+      const response = await fetch(`${API_URL}/api/all-materials?page=${page}&size=${pageSize}&search=${encodeURIComponent(search)}`,{
             credentials : "include"
         });
         if(response.status === 401){

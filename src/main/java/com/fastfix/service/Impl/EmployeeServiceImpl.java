@@ -12,8 +12,10 @@ import com.fastfix.mapper.UserMapper;
 import com.fastfix.repository.CustomerRepository;
 import com.fastfix.repository.UserRepository;
 import com.fastfix.request.ChangeEmployeeDataRequest;
+import com.fastfix.request.FireEmployeeRequest;
 import com.fastfix.service.EmployeeService;
 import jakarta.mail.MessagingException;
+import jakarta.transaction.Transactional;
 import net.bytebuddy.utility.RandomString;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -47,11 +49,10 @@ public class EmployeeServiceImpl implements EmployeeService {
 
 
     @Override
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER' ,'TECHNICIAN','RECEPTIONIST')")
     public Page<UserDto> findAllEmployees(Pageable pageable,String search){
         if (search == null || search.isBlank()){
-            Page<User> employees = userRepository.findAll(pageable);
-            return employees.map(UserMapper :: userDto);
+           return userRepository.findAllEmployees(pageable).map(UserMapper :: userDto);
         }
         Page<User> employees = userRepository.searchAllEmployees(search,pageable);
         return employees.map(UserMapper :: userDto);
@@ -148,6 +149,41 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         userRepository.save(user);
         return UserMapper.userDto(user);
+    }
 
+    @Transactional
+    @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public UserDto fireEmployee(Long id, FireEmployeeRequest request){
+        User user = userRepository.getReferenceById(id);
+        user.setFired(true);
+        user.setTerminationReason(request.getTerminationReason());
+        return UserMapper.userDto(user);
+    }
+
+    @Override
+    @Transactional
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public UserDto recoverEmployee(Long id){
+        User user = userRepository.getReferenceById(id);
+        user.setFired(false);
+        user.setTerminationReason(null);
+        return UserMapper.userDto(user);
+    }
+
+    @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public Long countAllTerminatedEmployees(){
+        return userRepository.countAllFiredEmployees();
+    }
+
+    @Override
+    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
+    public Page<UserDto> findAllTerminatedEmployees(Pageable pageable,String search){
+
+        if (search == null || search.isBlank()){
+            return userRepository.findAllTerminatedEmployees(pageable).map(UserMapper :: userDto);
+        }
+        return userRepository.searchAllTerminatedEmployees(pageable,search).map(UserMapper :: userDto);
     }
 }

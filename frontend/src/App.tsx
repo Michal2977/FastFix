@@ -25,6 +25,9 @@ import AllSoftDelted from "./pages/All-Soft-Deleted";
 import MaterialDelivery from "./pages/Material-Delivery";
 import DeliveryDetails from "./pages/Delivery-Details";
 import ClosedOrders from "./pages/Closed-Orders";
+import TerminatedEmploees from "./pages/Terminated-Employees";
+import AllDeletedMaterials from "./pages/All-Deleted-Materials";
+import Conversation from "./pages/Conversation";
 
 
 function App() {
@@ -60,10 +63,12 @@ function App() {
       <Route path="/dashboard/all-materials/delivery-material/:id" element={<MaterialDelivery/>} />
       <Route path="/dashboard/delivery-details/:id" element={<DeliveryDetails/>} />
       <Route path="/dashboard/closed-orders" element={<ClosedOrders/>} />
+      <Route path="/dashboard/terminated-employees" element={<TerminatedEmploees/>} />
+      <Route path="/dashboard/deleted-materials" element={<AllDeletedMaterials/>} />
+      <Route path="/dashboard/all-employees/conversation/:id" element={<Conversation/>} />
 
      </Routes>
     </BrowserRouter>
-    
   )
 }
 

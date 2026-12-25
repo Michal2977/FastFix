@@ -49,6 +49,17 @@ public class MaterialsController {
         return ResponseEntity.ok().body(materialsService.findAllMaterials(pageable,search));
     }
 
+    @GetMapping("/deleted-materials")
+    public ResponseEntity<?> findAllDeletedMaterials(@PageableDefault(size = 10)Pageable pageable,
+                                                     @RequestParam("search")String search){
+        return ResponseEntity.ok().body(materialsService.findAllDeletedMaterials(pageable,search));
+    }
+
+    @GetMapping("/count-deleted")
+    public ResponseEntity<?> countAllDeletedMaterials(){
+        return ResponseEntity.ok().body(materialsService.countAllDeletedMaterials());
+    }
+
     @GetMapping("/count-materials")
     public ResponseEntity<Long> countAllMaterials(){
         return ResponseEntity.ok().body(materialsService.countAllMaterials());
@@ -92,5 +103,14 @@ public class MaterialsController {
     @GetMapping("/delivery-details/{id}")
     public ResponseEntity<?> deliveryDetailsById(@PathVariable("id")Long id){
         return ResponseEntity.ok().body(materialsService.findDeliveryById(id));
+    }
+
+    @PutMapping("/soft-delete/{id}")
+    public ResponseEntity<?> softDeleteMaterialById(@PathVariable("id")Long id){
+        return ResponseEntity.ok().body(materialsService.softDeleteMaterial(id));
+    }
+    @PutMapping("/recover-material/{id}")
+    public ResponseEntity<?> recoverSoftDeletedMaterial(@PathVariable("id")Long id){
+        return ResponseEntity.ok().body(materialsService.recoverSoftDeletedMaterial(id));
     }
 }

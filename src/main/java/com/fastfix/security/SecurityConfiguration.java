@@ -58,16 +58,19 @@ public class SecurityConfiguration {
                         requestMatchers("/api/start-order/**","/api/complete-order/**").hasAnyRole("ADMIN","TECHNICIAN").
                         requestMatchers("/api/create-order","/reopen-order/**",
                                 "/api/close-order/**").hasAnyRole("ADMIN","RECEPTIONIST","MANAGER").
-                        requestMatchers("/api/add-material","/api/update-material/**",
-                         "/api/all-employees","/api/count-admins","/api/counts-receptionist","/api/counts-managers",
+                        requestMatchers("/api/add-material","/api/update-material/**"
+                         ,"/api/count-admins","/api/counts-receptionist","/api/counts-managers",
                                 "/api/counts-technician","/api/counts-employees","/get-employee/**"
                         ,"/api/soft-delete/**","/api/hard-delete/**","/api/material-delivery",
-                                "/api/auth/fire-employee/**").hasAnyRole("ADMIN","MANAGER").
+                                "/api/fire-employee/**","/api/count-fired","/api/terminated-employees"
+                        ,"/api/recover-employee/**","/api/soft-delete/**","/api/recover-material/**",
+                                "/api/deleted-materials","/api/count-deleted").hasAnyRole("ADMIN","MANAGER").
                         requestMatchers("/api/all-orders","/api/accepted-orders","/api/in-progress-orders"
                         , "/api/completed-orders","/api/count-accepted","/api/count-in-progress","/api/count-completed",
                                 "/api/count-all","/api/all-materials","/api/count-materials","/api/find-material/**"
                         ,"/api/order/**","/api/soft-deleted","/api/count-soft-deleted","/api/recover-order/**"
-                        ,"/api/delivery-material/**","/api/delivery-details/**").
+                        ,"/api/delivery-material/**","/api/delivery-details/**","/conversation/**",
+                                "/api/all-employees","/api/send-message/**","/api/recipient/**").
                                 hasAnyRole("ADMIN","RECEPTIONIST","MANAGER","TECHNICIAN").
                         requestMatchers("/api/auth/create-employee","/api/change-employee/**").hasRole("ADMIN").
                         requestMatchers("/api/auth/account-information","/api/auth/account-information/update"

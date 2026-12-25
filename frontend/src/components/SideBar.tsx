@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 
 function SideBar({logout,user,admin,manager,receptionist,technican,countAcceptedOrders,
   countInProgressOrders,countCompletedOrders,countAllOrders,countAllMaterials,countAllAdmins,countAllReceptionist
-,countAllManagers,countAllTechnician , countAllEmployees,countAllSoftDeleted,countAllClosedOrders} : any){
+,countAllManagers,countAllTechnician , countAllEmployees,countAllSoftDeleted,countAllClosedOrders,countAllFiredEmployees
+,countDeletedMaterials} : any){
     return(
          <div className="d-flex">
   <nav className="bg-dark text-white vh-100 p-3" style={{ width: "250px" }}>
@@ -38,21 +39,27 @@ function SideBar({logout,user,admin,manager,receptionist,technican,countAccepted
               <br/>
               <Link to={"/dashboard/all-materials"}>All materials: {countAllMaterials}</Link>
               <br/>
+              <Link to={"/dashboard/all-employees"}> All Emplyees {user && (admin || manager) &&
+               ` : ${countAllEmployees}`} </Link> 
             </div>
           )}
+
           {user && (admin || manager) && (
             <div>
-              <Link to={"/dashboard/add-material"}>Add new Material</Link>
+              <Link to={"/dashboard/add-material"}>Add new Material</Link>   
               <br/>
-              <Link to={"/dashboard/all-employees"}> All Emplyees: {countAllEmployees}</Link> 
+              <Link to={"/dashboard/terminated-employees"}> All Terimated Emplyees: {countAllFiredEmployees}</Link> 
               <br/>
-              <p>All Admins : {countAllAdmins}</p>
+              <Link to={"/dashboard/deleted-materials"}>Deleted Materials : {countDeletedMaterials}</Link>
+              <br/>
+            <p>All Admins : {countAllAdmins}</p>
              <br/>
             <p>All Receptionist : {countAllReceptionist}</p>
             <br/>
             <p>All Managers : {countAllManagers}</p>
             <br/>
             <p>All Technicians : {countAllTechnician}</p>
+           
             <br/>
           
             </div>
@@ -64,17 +71,10 @@ function SideBar({logout,user,admin,manager,receptionist,technican,countAccepted
             <Link to={"/dashboard/create-order"}>Create Order</Link>
              </>
           )}
-          
-          {user && (admin  || manager) && (
-            <div>
-            
-                <Link to={"/dashboard/create-employee"}>CreateEmployee</Link>
-                <br/>
-                <Link to={"/dashboard/create-order"}>Create Order</Link>
-                
-              
-            </div>
+          {user && (admin) && (
+                  <Link to={"/dashboard/create-employee"}>CreateEmployee</Link>
           )}
+
          
 
           <li className="nav-item dropdown">

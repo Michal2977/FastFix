@@ -59,8 +59,9 @@ public class Materials {
     @Column(columnDefinition = "MEDIUMBLOB")
     private byte[] picture;
 
-    @Column(name = "user_id",nullable = false)
-    private Long user;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id",nullable = false)
+    private User user;
 
     @Column(name = "currency",nullable = false)
     @Enumerated(EnumType.STRING)
@@ -69,12 +70,15 @@ public class Materials {
     @OneToMany(mappedBy = "materials")
     private List<Delivery> delivery = new ArrayList<>();
 
+    @Column(name = "deleted",nullable = false)
+    public boolean deleted = false;
+
     public Materials() {
     }
 
     public Materials(String name, String description, LocalDateTime createAt, BigDecimal amount, MaterialUnit materialUnit
-            , BigDecimal packageSize, MaterialUnit packageUnit, BigDecimal price, byte[] picture, Long user,
-                     Currency currency, List<Delivery> delivery) {
+            , BigDecimal packageSize, MaterialUnit packageUnit, BigDecimal price, byte[] picture, User user,
+                     Currency currency, List<Delivery> delivery,boolean deleted) {
         this.name = name;
         this.description = description;
         this.createAt = createAt;
@@ -87,5 +91,6 @@ public class Materials {
         this.user = user;
         this.currency = currency;
         this.delivery = delivery;
+        this.deleted = deleted;
     }
 }

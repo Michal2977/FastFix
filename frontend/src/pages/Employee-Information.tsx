@@ -8,12 +8,15 @@ function EmployeeInformation(){
 
     const navigate = useNavigate();
     const [employee,setEmployee] = useState<any>(null);
+
     const {id} = useParams();
     const [failedText,setFailedText] = useState("");
     const [loading,setLoading] = useState(true);
     const [terminationReason,setTerminationReason] = useState("");
-    const [user,setUser] = useState<any>();
+
     const [successMessage,setSuccessMessage] = useState("");
+        const [user,setUser] = useState<any>();
+
 
 
 
@@ -60,15 +63,51 @@ function EmployeeInformation(){
     
     const getCsrfToken = () => {return document.cookie.split("; ").find(row => row.startsWith("XSRF-TOKEN="))?.split("=")[1]};
 
+
+    const recoverEmployee = async(e : React.SyntheticEvent<HTMLFormElement>) =>{
+      e.preventDefault();
+      if(!user || (!admin && !manager)){
+        navigate("/login");
+        return;
+      }
+      try{
+        const csrfToken = getCsrfToken();
+        const response = await fetch(`${API_URL}/api/recover-employee/${employee.id}`,{
+          credentials : "include",
+          method : "PUT",
+          headers : {"X-XSRF-TOKEN" : csrfToken ?? ""}
+
+        });
+
+        if(response.status === 401){
+        navigate("/login");
+        return;
+        }
+        const text = await response.json();
+
+        if(response.ok){
+          setSuccessMessage(text.message);
+          setEmployee((prev : any) => prev ? {
+          ...prev,fired : false,
+          terminationReason
+          } : prev);
+          setTimeout(() => {
+            setSuccessMessage("");
+          },3000);
+        }
+      }catch(error){
+        console.log(error);
+      }
+    }
     const terminateEmployee = async(e : React.SyntheticEvent<HTMLFormElement>) => {
       e.preventDefault();
-    if(!user && (!admin || !manager)){
+    if(!user || (!admin && !manager)){
       navigate("/login");
       return;
     }
       try{
        const csrfToken = getCsrfToken();
-       const response = await fetch(`${API_URL}/api/auth/fire-employee/${employee.id}`,{
+       const response = await fetch(`${API_URL}/api/fire-employee/${employee.id}`,{
         credentials : "include",
         method : "PUT",
         headers : {"Content-Type" : "application/json", "X-XSRF-TOKEN" : csrfToken ?? ""},
@@ -80,7 +119,7 @@ function EmployeeInformation(){
         return;
        }
        const text = await response.json();
-
+          
        if(response.ok){
         setSuccessMessage(text.message);
         setEmployee((prev: any) => prev ? {
@@ -138,11 +177,22 @@ function EmployeeInformation(){
        )}</td>
        <td>
       {user && (admin || manager) && (
-        <form onSubmit={terminateEmployee}>
+
+        <> 
+        {employee?.fired === false &&  (
+         <form onSubmit={terminateEmployee}>
           <textarea placeholder="terminate reason(optional)" value={terminationReason} maxLength={100} 
           onChange={(e) => setTerminationReason(e.target.value)}></textarea>
           <button type="submit" className="btn btn-danger" >Termiante employee</button>
         </form>
+        )}
+        {employee?.fired === true && (
+          <form onSubmit={recoverEmployee}>
+          <button type="submit" className="btn btn-success">Recover Employee</button>
+          </form>
+        )}
+        </>
+
       )}
       </td>
       <td>

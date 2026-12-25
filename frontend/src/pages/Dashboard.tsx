@@ -21,6 +21,8 @@ function Dashboard(){
     const [countAllTechnician,setCountAllTechnician] = useState(0);   
     const [countAllEmployees,setCountAllEmployees] = useState(0); 
     const [countAllClosedOrders,setCountClosedOrders] = useState(0);
+    const [countAllFiredEmployees,setCountAllFiredEmployees] = useState(0);
+    const [countDeletedMaterials,setCountDeleteMaterials] = useState(0);
 
    
     const [loading ,setLoading] = useState(true);
@@ -52,7 +54,8 @@ function Dashboard(){
                 fetch(`${API_URL}/api/count-completed`,{credentials: "include"}),
                 fetch(`${API_URL}/api/count-materials`,{credentials  : "include"}),
                 fetch(`${API_URL}/api/count-soft-deleted`,{credentials  : "include"}),
-                fetch(`${API_URL}/api/count-closed`,{credentials : "include"})
+                fetch(`${API_URL}/api/count-closed`,{credentials : "include"}),
+              
             ])
            const all = await allResponse.json();
            const accepted = await acceptedResponse.json();
@@ -88,12 +91,14 @@ function Dashboard(){
       const fetchCouners = async() => {
         if(!admin && !manager) return;
         const [allAdminsResponse,allReceptionistResponse,allManagersResponse,allTchnicianResponse
-            ,allEmployeesResponse] = await Promise.all([
+            ,allEmployeesResponse,terminatedResponse,materialsDeletedResponse] = await Promise.all([
                  fetch(`${API_URL}/api/count-admins`,{credentials : "include"}),
                 fetch(`${API_URL}/api/counts-receptionist`,{credentials : "include"}),
                 fetch(`${API_URL}/api/counts-managers`,{credentials : "include"}),
                 fetch(`${API_URL}/api/counts-technician` ,{credentials : "include"}),
-                fetch(`${API_URL}/api/counts-employees`,{credentials : "include"})
+                fetch(`${API_URL}/api/counts-employees`,{credentials : "include"}),
+                fetch(`${API_URL}/api/count-fired`,{credentials : "include"}),
+                fetch(`${API_URL}/api/count-deleted`,{credentials : "include"})
             ])
 
         const adminCounter = await allAdminsResponse.json();
@@ -101,12 +106,16 @@ function Dashboard(){
         const managerCounter = await allManagersResponse.json();
         const technicianCounter = await allTchnicianResponse.json();
         const employeesCounter = await allEmployeesResponse.json();
+        const termiantedCounter = await terminatedResponse.json();
+        const deletedMaterialsCounter = await materialsDeletedResponse.json();
 
         setCountAllAdmins(adminCounter);
            setCountAllReceptionist(receptionistCounter);
            setCountAllManagers(managerCounter);
            setCountAllTechnician(technicianCounter);
            setCountAllEmployees(employeesCounter);
+           setCountAllFiredEmployees(termiantedCounter);
+           setCountDeleteMaterials(deletedMaterialsCounter);
       }
   
       fetchCouners();
@@ -157,7 +166,8 @@ function Dashboard(){
              countCompletedOrders={countCompletedOrders} countAllOrders={countAllOrders} countAllMaterials={countAllMaterials}
              countAllAdmins = {countAllAdmins} countAllReceptionist={countAllReceptionist} countAllManagers={countAllManagers}
              countAllTechnician={countAllTechnician} countAllEmployees = {countAllEmployees} 
-             countAllSoftDeleted={countAllSoftDeleted} countAllClosedOrders={countAllClosedOrders} />
+             countAllSoftDeleted={countAllSoftDeleted} countAllClosedOrders={countAllClosedOrders}
+              countAllFiredEmployees={countAllFiredEmployees} countDeletedMaterials={countDeletedMaterials} />
  
             </div>
         ) : (

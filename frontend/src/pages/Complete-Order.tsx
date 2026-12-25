@@ -145,6 +145,7 @@ function CompletedOrder(){
              <h1>Found : {totalElements}</h1>
              <select className="form-select w-auto" value={pageSize} 
              onChange={(e) => {setPageSize(Number(e.target.value));setPage(0)} }>
+        <option value={5}>5</option>
         <option value={10}>10</option>
         <option value={20}>20</option>
         <option value={50}>50</option>

@@ -24,4 +24,8 @@ public interface MaterialsService {
     List<DeliveryDto> materialsDelivery(String email, MaterialsDeliveryRequest request);
     Page<DeliveryDto> deliveryMaterial(Long id,Pageable pageable,String search);
     DeliveryDto findDeliveryById(Long id);
+    MaterialsDto softDeleteMaterial(Long id);
+    MaterialsDto recoverSoftDeletedMaterial(Long id);
+    Page<MaterialsDto> findAllDeletedMaterials(Pageable pageable, String search);
+    Long countAllDeletedMaterials();
 }

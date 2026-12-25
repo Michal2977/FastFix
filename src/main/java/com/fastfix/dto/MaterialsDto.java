@@ -24,13 +24,15 @@ public class MaterialsDto {
     private Long userDto;
     private Currency currency;
     private List<Long> deliveryId;
+    private  boolean deleted;
+    private String userEmail;
 
     public MaterialsDto() {
     }
 
     public MaterialsDto(Long id, String name, String description, BigDecimal amount, MaterialUnit materialUnit,
                         BigDecimal packageSize, MaterialUnit packageUnit, BigDecimal price, String picture, Long userDto
-    ,Currency currency,List<Long> deliveryId) {
+    ,Currency currency,List<Long> deliveryId,boolean deleted,String userEmail) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -43,5 +45,7 @@ public class MaterialsDto {
         this.userDto = userDto;
         this.currency = currency;
         this.deliveryId = deliveryId;
+        this.deleted = deleted;
+        this.userEmail = userEmail;
     }
 }

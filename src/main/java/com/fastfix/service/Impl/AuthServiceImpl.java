@@ -4,6 +4,7 @@ import com.fastfix.dto.UserDto;
 import com.fastfix.entity.Role;
 import com.fastfix.entity.User;
 import com.fastfix.exception.EmailUpdateException;
+import com.fastfix.exception.EmployeeTerminatedException;
 import com.fastfix.exception.InvalidFileException;
 import com.fastfix.exception.UserUpdateConflictException;
 import com.fastfix.mapper.UserMapper;
@@ -18,6 +19,8 @@ import jakarta.mail.MessagingException;
 import jakarta.transaction.Transactional;
 import net.bytebuddy.utility.RandomString;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -68,6 +71,15 @@ public class AuthServiceImpl implements AuthService {
         return passwordEncoder.matches(password,user.getPassword());
     }
 
+    @Override
+    public void employeeTerminated(String email){
+        User user = userRepository.findByEmail(email);
+        if (user.getEmail() != null  && user.fired == true){
+            throw new EmployeeTerminatedException("Your account has been terminated." +
+                    " Please contact the administrator for more information");
+        }
+
+    }
 
     @Override
     public UserDto findUserDtoByEmail(String email){
@@ -254,13 +266,5 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(user);
     }
 
-    @Transactional
-    @Override
-    @PreAuthorize("hasAnyRole('ADMIN','MANAGER')")
-    public UserDto fireEmployee(Long id, FireEmployeeRequest request){
-      User user = userRepository.getReferenceById(id);
-      user.setFired(true);
-      user.setTerminationReason(request.getTerminationReason());
-      return UserMapper.userDto(user);
-    }
+
 }

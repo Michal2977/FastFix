@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API_URL } from "../../config";
-import { Search, User } from "lucide-react";
+import { Search } from "lucide-react";
 
 
 function AllEmplyees(){
@@ -88,6 +88,8 @@ return(
     <td><Link to={`/dashboard/all-employees/get-employee/${employee?.id}`}>Details</Link>
     <br/>
     <Link to={`/dashboard/all-employees/update-employee/${employee?.id}`}>Change Data</Link>    
+
+    <Link to={`/dashboard/all-employees/conversation/${employee?.id}`}>Conversation</Link>
     </td>
     </tr>
     ))}
