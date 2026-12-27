@@ -1,0 +1,558 @@
+body{
+background-color: #0B1120;
+ min-height: 100dvh;
+overflow-y: auto;
+overflow-x: hidden;
+}
+
+.nav-container {
+     position: relative;
+    top: 10px;
+    left: 10px;
+    width: clamp(200px, 20vw, 350px);
+    background-color:#101722;
+    border-radius: 20px;
+    border:  1px solid #263449;
+    height: auto;
+    overflow: visible;
+
+}
+@media (max-width : 480px) and (orientation: portrait){
+    .nav-container{
+       width: clamp(180px, 20vw, 280px);
+        height: auto;
+    }
+}
+@media (max-width : 950px) and (orientation: landscape){
+    .nav-container{
+        width: clamp(140px, 22vw, 200px);
+        height: auto;
+    }
+}
+
+.nav-container .fastFix{
+    padding: 15px 10px;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #172438, #101722);
+    margin: 10px 10px 10px 10px; 
+    box-sizing: border-box;
+    width: auto;
+}
+
+
+.nav-container .fastFix h1 {
+    color: #E2E8F0;
+    font-size: 28px;
+    font-weight: 700;
+      width: 100%;
+    text-align: center;
+    letter-spacing: 1px;
+    margin: 0;
+}
+.nav-container .fastFix p {
+    color: #94A3B8;
+    font-size: 12px;
+    width: 100%;
+    text-align: center;
+    letter-spacing: 1.5px;
+    margin: 5px 0 0;
+}
+
+
+.nav-container ul {
+    padding: 0;
+    
+}
+.nav-container hr {
+    width: 90%;
+    margin: 10px auto;
+    border: 0;
+    height: 1px;
+      border-top: 1px solid #64748B;
+}
+.user-conatiner {
+    padding: 10px;
+    border: 1px solid #263449;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #172438, #101722);
+    margin: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    gap: 15px;
+}
+
+.user-conatiner img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #64748B;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.user-conatiner > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.user-conatiner .user-name {
+      display: flex;
+    flex-direction: row;
+    justify-content: center;
+    width: auto;
+    gap: 5px;
+}
+.user-conatiner > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    flex: 0 1 auto;
+}
+.user-conatiner p {
+text-align: center;
+    width: auto;
+    margin: 5px 0 0 0;
+    color: #64748B;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    margin: 5px 0 0 0;
+    text-transform: uppercase;
+}
+
+.user-conatiner span {
+    color: #CBD5E1;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+}
+@media (max-width: 480px) and (orientation:  portrait) {
+    .user-conatiner  {
+        padding: 10px 6px;
+        margin: 8px;
+    }
+
+     .user-conatiner img {
+        width: 32px;
+        height: 32px;
+    }
+    .user-conatiner p {
+        font-size: 10px;
+    }
+ .user-conatiner span {
+        font-size: 10px;
+    }
+}
+@media (max-width : 950px) and (orientation: landscape){
+     .user-conatiner  {
+        padding: 5px 3px;
+        margin: 8px;
+    }
+        .user-conatiner img {
+        width: 25px;
+        height: 25px;
+    }
+    .user-conatiner p {
+        font-size: 9px;
+    }
+ .user-conatiner span {
+        font-size: 9px;
+    }
+}
+
+.side-select {
+    margin: 15px;
+    position: relative;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+  
+}
+
+.side-select svg {
+    position: absolute;
+    left: 25px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #94A3B8;
+}
+@media (max-width : 480px) and (orientation: portrait){
+    .side-select{
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        margin: 10px;
+        gap: 0px;
+    }
+    .side-select svg{
+     position: absolute;
+        left: 18px;
+    }
+}
+@media (max-width : 950px) and (orientation: landscape){
+    .side-select{
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        margin: 10px;
+        gap: 0px;
+    }
+    .side-select svg{
+     position: absolute;
+     text-align: center;
+     justify-content: center;
+    left: 18px;
+    }
+}
+.side-select select {
+    width: 100%;
+    padding: 11px 12px 11px 38px;
+    border: 1px solid #263449;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #172438, #101722);
+    color: #CBD5E1;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.side-select select:hover {
+    border-color: #475569;
+}
+
+.side-select select:focus {
+    border-color: #64748B;
+}
+
+.side-select select option {
+    background-color: #101722;
+    color: #CBD5E1;
+}
+
+.side-dash{
+    border: 1px solid #263449;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #172438, #101722);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    margin: 15px;
+    letter-spacing: 1px;
+    margin: 10px 10px 10px 10px;
+    padding: 5px 0px 5px 0;
+    gap: 10px;
+}
+
+.side-dash a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: #CBD5E1;
+}
+.side-dash a:hover{
+    color: rebeccapurple;
+}
+@media(max-width : 480px) and (orientation: portrait){
+    .side-dash{
+    padding: 8px 5px 8px 5px; 
+    width: auto;
+    height: auto;
+    }
+    .side-dash a{
+        font-size: 11px;
+    }
+}
+@media(max-width : 950px) and (orientation: landscape){
+    .side-dash{
+    padding: 8px 5px 8px 5px; 
+    width: auto;
+    height: auto;
+    }
+    .side-dash a{
+        font-size: 11px;
+    }
+}
+.side-managment{
+    border: 1px solid #263449;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #172438, #101722);
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 10px 10px 10px 10px;
+     padding: 5px 0px 5px 0;
+    letter-spacing: 1px;
+} 
+.side-managment a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;;
+    text-decoration: none;
+    color: #CBD5E1;
+}
+.side-managment p {
+      color: #CBD5E1;
+      display: flex;
+    justify-content: center;
+    align-items: center;
+      gap: 8px;
+      padding: 0;
+      margin: 0;
+      font-size: 15px;
+}
+.side-managment h1{
+    color: #CBD5E1;
+    font-size: 25px;
+}
+.side-managment a:hover{
+    color: rebeccapurple;
+}
+@media(max-width:480px) and (orientation: portrait){
+    .side-managment a , p {
+        font-size: 11px;
+    }
+    .side-managment h1{
+        font-size: 15px;
+    }
+    .side-managment svg{
+        width: 12px;
+        height: 12px;
+    }
+}
+@media(max-width:950px) and (orientation: landscape){
+    .side-managment a , p {
+        font-size: 12px;
+    }
+    .side-managment h1{
+        font-size: 15px;
+    }
+    .side-managment svg{
+        width: 12px;
+        height: 12px;
+    }
+}
+.side-create  {
+    border: 1px solid #263449;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #172438, #101722);
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+    margin: 10px 10px 10px 10px;
+    padding: 5px 0px 5px 0;
+    letter-spacing: 1px;
+}
+.side-create a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    color: #CBD5E1;
+    gap: 8px;
+}
+.side-create a:hover{
+    color: rebeccapurple;
+}
+@media(max-width:480px) and (orientation: portrait){
+    .side-create  a  {
+        font-size: 12px;
+    }
+
+   .side-create svg{
+        width: 13px;
+        height: 13px;
+    }
+}
+@media(max-width:950px) and (orientation: landscape){
+    .side-create  a  {
+        font-size: 12px;
+    }
+
+   .side-create svg{
+        width: 13px;
+        height: 13px;
+    }
+}
+.side-employee{
+    border: 1px solid #263449;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #172438, #101722);
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+    margin: 10px 10px 10px 10px;
+    padding: 5px 0px 5px 0;
+    letter-spacing: 1px;
+}
+.side-employee a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-decoration: none;
+    color: #CBD5E1;
+    gap: 8px;
+}
+.side-employee  a:hover{
+    color: rebeccapurple;
+}
+@media(max-width:480px) and (orientation: portrait){
+    .side-employee   a  {
+        font-size: 12px;
+    }
+
+   .side-employee svg{
+        width: 13px;
+        height: 13px;
+    }
+}
+@media(max-width:950px) and (orientation: landscape){
+    .side-employee   a  {
+        font-size: 11px;
+    }
+
+   .side-employee svg{
+        width: 12px;
+        height: 12px;
+    }
+}
+
+.side-operation{
+    border: 1px solid #263449;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #172438, #101722);
+    display: flex;
+    flex-direction: row;
+    text-align: center;
+    justify-content: center;
+    margin: 10px 10px 10px 10px;
+    padding: 5px 0px 5px 0;
+     gap: 20px;
+}
+.side-operation button,
+.side-operation a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.side-operation button {
+   flex-shrink: 0;
+    width: 150px;
+    padding: 8px 14px;
+    border: 1px solid #263449;
+    border-radius: 8px;
+    background: #172438;
+      justify-content: center;
+    color: #CBD5E1;
+    font-size: 15px;
+    font-weight: 500;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.side-operation button:hover {
+    background-color: #7F1D1D;
+    border-color: #DC2626;
+    color: #FEE2E2;
+}
+.side-operation a {
+    display: flex;
+    align-items: center;
+    text-align: center;
+       justify-content: center;
+       width: 150px;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid #263449;
+    border-radius: 8px;
+    background: #172438;
+    color: #CBD5E1;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.side-operation a:hover {
+    background-color: #263449;
+    border-color: #475569;
+    color: #FFFFFF;
+}
+@media(max-width:480px) and (orientation: portrait){
+    .side-operation{
+           margin: 5px 5px 5px 5px;
+           gap: 10px;
+    }
+    .side-operation   a  {
+        font-size: 10px;
+        padding: 5px 5px;
+        gap: 2px;
+    }
+    .side-operation  button  {
+        font-size: 10px;
+    }
+
+   .side-operation svg{
+        width: 11px;
+        height: 11px;
+    }
+    .side-operation button , .side-operation a  {
+        flex: 1;
+        width: 0;
+        min-width: 0;
+        height: 25px;
+        margin: 2px 2px 2px 2px;
+        justify-content: center;
+        padding: 8px 4px;
+    }
+   
+}
+@media(max-width : 950px) and (orientation: landscape){
+        .side-operation{
+           margin: 5px 5px 5px 5px;
+           gap: 10px;
+    }
+.side-operation {
+    margin: 5px;
+    gap: 5px;
+    padding: 5px;
+}
+    .side-operation  button  {
+        font-size: 10px;
+    }
+
+   .side-operation svg{
+        width: 11px;
+        height: 11px;
+    }
+.side-operation button,
+.side-operation a {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    height: 30px;
+    margin: 0;
+    padding: 5px 2px;
+    justify-content: center;
+    box-sizing: border-box;
+    font-size: 10px;
+}
+}

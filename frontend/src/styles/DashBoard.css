@@ -1,0 +1,362 @@
+.dashboard-container {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.dash-container {
+    flex: 1;
+    min-width: 0;
+    padding: 20px;
+}
+.dash-welcome{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    flex-direction: column;
+}
+.dash-welcome h1 {
+    font-size: 32px;
+    font-weight: 700;
+    color: #E2E8F0;
+    letter-spacing: 1px;
+    margin: 0 0 10px 0;
+}
+
+.dash-welcome p {
+    font-size: 15px;
+    font-weight: 400;
+    color: #94A3B8;
+    letter-spacing: 0.5px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.dash-orders{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, auto);
+    gap: 15px;
+    margin: 20px;
+}
+.dash-orders a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    padding: 20px;
+    min-width: 0;
+    box-sizing: border-box;
+
+    background: linear-gradient(145deg, #172438, #101722);
+    border: 1px solid #263449;
+    border-radius: 12px;
+
+    color: #CBD5E1;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.dash-orders a:hover {
+    background: #1E3048;
+    border-color: #475569;
+    transform: translateY(-2px);
+}
+
+.dash-orders svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+
+.order-all svg {
+    color: #3B9BFF;
+}
+
+.order-accepted svg {
+    color: #34D399;
+}
+
+.order-progress svg {
+    color: #60A5FA;
+}
+
+.order-completed svg {
+    color: #A78BFA;
+}
+
+.order-closed svg {
+    color: #F59E0B;
+}
+
+.order-deleted svg {
+    color: #F87171;
+}
+.dash-quick {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 20px;
+    padding: 15px;
+
+    background: linear-gradient(145deg, #172438, #101722);
+    border: 1px solid #263449;
+    border-radius: 12px;
+}
+
+.dash-quick h1 {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    justify-content: center;
+    gap: 10px;
+    color: #E2E8F0;
+    font-size: 20px;
+    margin: 0 0 10px;
+}
+
+.dash-quick h1 svg {
+    color: #FBBF24;
+}
+
+.dash-quick a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #263449;
+    border-radius: 8px;
+    background: #101722;
+    color: #CBD5E1;
+    text-decoration: none;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.dash-quick a:hover {
+    background: #263449;
+    border-color: #475569;
+}
+
+.dash-quick a svg {
+    color: #60A5FA;
+}
+
+.dash-table {
+    margin: 20px;
+    padding: 20px;
+    background: linear-gradient(145deg, #172438, #101722);
+    border: 1px solid #263449;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.dash-table h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #E2E8F0;
+    font-size: 20px;
+    margin: 0 0 15px;
+}
+
+.dash-table h1 svg {
+    color: #60A5FA;
+}
+
+.dash-table > a {
+    display: inline-block;
+    color: #60A5FA;
+    text-decoration: none;
+    margin-bottom: 12px;
+}
+
+.dash-table > a:hover {
+    color: #93C5FD;
+}
+
+.dash-table .table {
+    width: 100%;
+    margin-bottom: 0;
+    border-collapse: collapse;
+
+    --bs-table-bg: #101722;
+    --bs-table-color: #CBD5E1;
+    --bs-table-border-color: #263449;
+    --bs-table-hover-bg: #1E3048;
+    --bs-table-hover-color: #E2E8F0;
+}
+
+.dash-table .table thead th {
+    background-color: #1E3048;
+    color: #E2E8F0;
+    font-weight: 600;
+    text-align: left;
+    padding: 14px;
+    border-bottom: 1px solid #334155;
+}
+
+.dash-table .table tbody td {
+    background-color: #101722;
+    color: #CBD5E1;
+    padding: 14px;
+    border-bottom: 1px solid #263449;
+}
+
+.dash-table .table tbody tr {
+    transition: all 0.2s ease;
+}
+
+.dash-table .table tbody tr:hover td {
+    background-color: #1E3048;
+    color: #E2E8F0;
+}
+@media (max-width: 480px) and (orientation: portrait) {
+
+    .dashboard-container {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .dash-container {
+        flex: 1;
+        min-width: 0;
+        width: 0;
+        padding: 5px;
+        box-sizing: border-box;
+    }
+
+    .dash-welcome h1 {
+        font-size: 15px;
+    }
+
+    .dash-welcome p {
+        font-size: 10px;
+    }
+
+    .dash-orders {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+        width: 100%;
+        margin: 8px 0;
+    }
+
+    .dash-orders a {
+        min-width: 0;
+        padding: 6px 3px;
+        font-size: 10px;
+        flex-wrap: wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .dash-orders svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    .dash-quick,
+    .dash-table {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        margin: 8px 0;
+        padding: 7px;
+    }
+
+    .dash-quick h1,
+    .dash-table h1 {
+        font-size: 14px;
+    }
+
+    .dash-quick a {
+        padding: 6px;
+        font-size: 10px;
+    }
+
+    .dash-table {
+        overflow-x: auto;
+    }
+
+.dash-table .table {
+    width: 100%;
+    table-layout: auto;
+    font-size: 9px;
+}
+
+.dash-table .table th,
+.dash-table .table td {
+    padding: 6px 3px;
+    font-size: 9px;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+}
+.dash-unable {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    text-align: center;
+}
+.dash-unable p {
+    color: #FCA5A5;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0;
+    text-align: center;
+}
+
+.dash-unable button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+
+    border: 1px solid #DC2626;
+    border-radius: 8px;
+    background: #7F1D1D;
+    color: #FEE2E2;
+
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.dash-unable button:hover {
+    background: #991B1B;
+    border-color: #EF4444;
+}
+.dash-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+    margin: 0;
+    color: #60A5FA;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    animation: loadingPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes loadingPulse {
+    0%, 100% {
+        opacity: 0.4;
+    }
+    50% {
+        opacity: 1;
+    }
+}

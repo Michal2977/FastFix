@@ -1,13 +1,21 @@
 import { useEffect, useState } from "react";
 import SideBar from "../components/SideBar";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { API_URL } from "../../config";
+import  "../styles/SideBar.css"
+import { Archive, CheckCheck, CheckCircle, ClipboardList, ClipboardPlus, Clock, HistoryIcon, Package, Trash2, Users, Zap } from "lucide-react";
+import "../styles/DashBoard.css";
 
 function Dashboard(){
 
      const [user, setUser] = useState<any>(null);
     const navigate = useNavigate();
-    const [inncorectMessage,setIncorrectMessage] = useState("");
+    const [ordersReceived,setOrdersReceived] = useState<any>([]);
+    const [page,setPage] = useState(0);
+    const [pageSize,setPageSize] = useState(5);
+    const [totalPages,setTotalPages] = useState(0);
+    const [totalElements,setTotalElements] = useState(0);
+    const [search,setSearch] = useState("");
     const [countAcceptedOrders,setCountAcceptedOrders] = useState(0);
     const [countInProgressOrders,setCountInProgressOrders] = useState(0);
     const [countCompletedOrders,setCountCompletedOrders] = useState(0);
@@ -28,17 +36,46 @@ function Dashboard(){
     const [loading ,setLoading] = useState(true);
 
 
+
+
     const admin = user?.roleDto?.some((role: {role :String}) => role.role === "ADMIN");
     const manager = user?.roleDto?.some((role : {role : String}) => role.role === "MANAGER");
     const receptionist = user?.roleDto?.some((role : {role : String}) => role.role === "RECEPTIONIST");
     const technican = user?.roleDto?.some((role :{role : String}) => role.role ===  "TECHNICIAN");
+
+    useEffect(() => {
+        const findOrders =  async() =>{
+            try{
+                const response = await fetch(`${API_URL}/api/all-orders?page=${page}&size=${pageSize}&search=${search}`,{
+                    credentials : "include"
+                });
+
+                if(response.status === 401){
+                   navigate("/login");
+                   return;
+                }
+
+                const data = await response.json();
+                setOrdersReceived(data.content);
+                setTotalElements(data.page.totalElements);
+                setTotalPages(data.page.totalPages);
+
+            }catch(error){
+                console.log(error);
+            }finally{
+                setLoading(false);
+            }
+        }
+        findOrders();
+    },[navigate,page,pageSize,search]);
+
     useEffect(() => {
     const getUser = async() => {
         try{
             const response = await fetch(`${API_URL}/api/auth/account-information`,{
                 credentials : "include"
             });
-            if(response.status === 401){
+            if(response.status === 401 || response.status === 403){
              navigate("/login");
              return;
             }
@@ -160,21 +197,77 @@ function Dashboard(){
 
    return (
     <>
-        {loading ? <p>Loading......</p> : user ?  (
-            <div>
+        {loading ? <p className="dash-loading">Loading......</p> : user ?  (
+         <div className="dashboard-container">
             <SideBar logout = {logout} user= {user} admin={admin} manager={manager} receptionist={receptionist} technican={technican} countAcceptedOrders={countAcceptedOrders} countInProgressOrders={countInProgressOrders}
              countCompletedOrders={countCompletedOrders} countAllOrders={countAllOrders} countAllMaterials={countAllMaterials}
              countAllAdmins = {countAllAdmins} countAllReceptionist={countAllReceptionist} countAllManagers={countAllManagers}
              countAllTechnician={countAllTechnician} countAllEmployees = {countAllEmployees} 
              countAllSoftDeleted={countAllSoftDeleted} countAllClosedOrders={countAllClosedOrders}
               countAllFiredEmployees={countAllFiredEmployees} countDeletedMaterials={countDeletedMaterials} />
- 
+
+             <div className="dash-container"> 
+              <div className="dash-welcome"> 
+              <h1>Welcome Back, {user?.firstName}</h1>
+              <p>Here's quick overwiew of today work.</p>
+             </div> 
+
+               <div className="dash-orders">
+                <Link to="/dashboard/all-orders" className="order-all"><ClipboardList size={15}/>All Orders  {countAllOrders}</Link>
+                <Link to="/dashboard/accepted-orders" className="order-accepted"><CheckCircle size={15}/> Accepted Orders {countAcceptedOrders}</Link>
+                <Link to="/dashboard/in-progress-orders" className="order-progress"><Clock size={15}/> In Progress Orders {countInProgressOrders}</Link>
+                <Link to="/dashboard/completed-orders" className="order-completed"><CheckCheck size={15}/> Completed  Orders {countCompletedOrders}</Link>
+                <Link to="/dashboard/closed-orders" className="order-closed"> <Archive size={15}/>Closed Orders {countAllClosedOrders}</Link>
+                <Link to="/dashboard/closed-orders" className="order-deleted"><Trash2 size={15}/> Deleted Orders {countAllSoftDeleted}</Link>
+               </div>
+
+               <div className="dash-quick">
+                <h1><Zap size={15}/>Qucik Actions</h1>
+                {user && (admin || receptionist || manager || technican) && (
+                <>
+               <Link to={"/dashboard/all-materials"}><Package size={15}/>All materials: {countAllMaterials}</Link>
+               <Link to={"/dashboard/all-employees"}> <Users size={15}/>All Emplyees {user && (admin || manager) &&
+               ` : ${countAllEmployees}`} </Link> 
+               </>
+                 )}
+                {user && (admin || receptionist || manager) && (
+               <Link to={"/dashboard/create-order"}><ClipboardPlus size={15}/>Create Order</Link>
+               )}
+            </div>
+
+<div className="dash-table">
+<h1><HistoryIcon size={15}/>Recent Orders</h1>
+<Link to="/dashboard/all-orders">View All </Link>
+  <table className="table">
+         <thead>
+     <tr>
+    <th scope="col">Order No</th>
+    <th scope="col">Customer </th>
+    <th scope="col">Device Amounts </th>
+    <th scope="col">Device Status </th>
+    </tr>
+      </thead>
+      <tbody>
+        {ordersReceived.map((order : any) => (
+    <tr key={order?.id}>
+    
+    <td>{order?.id}</td>
+     <td>{order?.customerDto?.customerFirstName}</td>
+     <td>{order?.deviceDto.length}</td>
+    <td>{order?.deviceStatus}</td>
+    </tr>
+   
+    ))}
+  </tbody>
+</table>
+</div>
+ </div>
             </div>
         ) : (
-        <>
+        <div className="dash-unable">
         <p>Unable to load account information.</p>
         <button onClick={() => window.location.reload()}> Refresh page </button>
-            </>
+        </div>
         )}
     </>
 );
