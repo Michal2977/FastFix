@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../config";
-import { Search } from "lucide-react";
+import { Package, Search } from "lucide-react";
 
 
 
@@ -62,27 +62,35 @@ function AllDeletedMaterials(){
        
 
               <>
+        <div className="information-success">
         {successMessage && (
             <h1>{successMessage}</h1>
         )}
-         {failedMessage && (
+          </div>
+          <div className="information-failed">
+        {failedMessage && (
             <h1>{failedMessage}</h1>
         )}
-         {loading ? <p>Loading...</p> : materials ? (
+        </div>
+         {loading ? <p className="dash-loading"> Loading...</p> : materials ? (
            <>
-       <div className="d-flex align-items-center gap-2 mb-3">
-             <form className="hstack gap-2" role="search" onSubmit={(e) => {e.preventDefault(); setPage(0);
-                setSearch(prev => prev.trim());
+         <div className="orders-container">
+             <h1><Package size={15}/>Deleted Materials</h1>
+              <div className="searchBar">
+             <form role="search" onSubmit={(e) => {e.preventDefault(); setPage(0);
+          setSearch(prev => prev.trim());
              }}>
-          <input className="form-control" type="search" placeholder="Search materials" value={search}
+          <input type="search" placeholder="Search materials" value={search}
           onChange={(e) => setSearch(e.target.value)} />
-          <button className="btn-solid btn-icon theme-secondary" type="submit">
-            <Search size={16}/>
-          </button>
+          <button type="submit">  <Search size={16}/> </button>
         </form>
-        <h1>Found : {totalElements}</h1>
-         <label>Display:</label>
-         <select className="form-select w-auto" value={pageSize}
+        </div>
+        </div>
+
+         <div className="page-size">
+        <p>Found : {totalElements}</p>
+         <label>size:</label>
+         <select  value={pageSize}
            onChange={(e) => {setPageSize(Number(e.target.value));setPage(0); }} >    
         <option value={10}>10</option>
         <option value={20}>20</option>
@@ -90,9 +98,9 @@ function AllDeletedMaterials(){
         <option value={100}>100</option>
     </select>
 </div>
-      <div className="table-responsive">
-    <table className="table table-striped table-hover table-bordered align-middle">
-        <thead className="table-dark">
+     <div className="table-container">
+    <table className="orders-table">
+        <thead >
             <tr>
                 <th>Picture</th>
                 <th>Name</th>
@@ -107,71 +115,52 @@ function AllDeletedMaterials(){
         <tbody>
             {materials.map((material : any) => (
 
-            <tr key={material?.id}>
+            <tr key={material?.id} onClick={() => navigate(`/dashboard/all-materials/details/${material.id}`)}>
                 <td>
                     <img src= {material.picture ? `data:${material.pictureContentType};base64,${material.picture}` : "/no_image.png"}
-                    width={"200px"}height={"200px"} alt="no Image" />
-
-    
+                    width={"70px"}height={"70px"} alt="no Image" />
                 </td>
-
                 <td>{material?.name}</td>
-
                 <td>
                     {material?.amount} {material?.materialUnit}
                 </td>
-
                 <td>
                     {material?.packageSize} {material?.packageUnit}
                 </td>
-
                 <td>
                     {material?.price} {material?.currency}
                 </td>
-
                 <td>
                     {material?.amount * material?.packageSize} {material?.packageUnit}
                 </td>
-
                 <td>
-                    <div className="d-flex gap-2">
-                        <>
-                        <Link
-                            className="btn btn-primary btn-sm"
-                            to={`/dashboard/all-materials/details/${material.id}`}
-                        > Details </Link>
- 
-                        <Link to={`/dashboard/all-materials/delivery-material/${material.id}`}>Delivery History</Link>
-                        </>
-     
+                       <Link to={`/dashboard/all-materials/delivery-material/${material.id}`}
+                       onClick={(e) => {e.stopPropagation();}} className="order-conversation">Delivery History</Link>
 
                         {user && (admin || manager) && (
-                            <>
-                            <Link
-                                className="btn btn-warning btn-sm"
-                                to={`/dashboard/all-materials/update-material/${material.id}`}
-                            >Update</Link>
-                        </>
+                        <Link  to={`/dashboard/all-materials/update-material/${material.id}`}
+                        onClick={(e) => {e.stopPropagation();}} className="order-complete">Update</Link>
                         )}
-                    </div>
+               
                 </td>
             </tr>
               ))}
         </tbody>
     </table>
 </div>
-<div className="d-flex justify-content-center align-items-center gap-3 mt-3">
 
-    <button  className="btn btn-secondary"  disabled={page === 0} onClick={() => setPage(prev => prev - 1)}>
+<div className="navigation">
+
+    <button  className="previous"  disabled={page === 0} onClick={() => setPage(prev => prev - 1)}>
         Previous
     </button>
   
     {Array.from({length : totalPages},(_, index) => (
-        <button key={index} className={`btn ${page === index ? "btn-primary" : "btn-outline-primary"}`}
+        <button key={index} className={`btn ${page === index ? "previous" : "next"}`}
         onClick={() => setPage(index)}>{index + 1}</button>
     ))}
 
-    <button className="btn btn-secondary"  disabled={page + 1 >= totalPages}
+    <button className="next"  disabled={page + 1 >= totalPages}
         onClick={() => setPage(prev => prev + 1)}> Next</button>
 
 </div>
@@ -179,12 +168,12 @@ function AllDeletedMaterials(){
    </>
    
         ) : (
-            <>
+            <div className="dash-unable">
                 <p>Unable to materials information</p>
                 <button onClick={() => window.location.reload()}>
                     Refresh Page
                 </button>
-            </>
+            </div>
         )}
     </>
     )

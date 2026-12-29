@@ -61,7 +61,7 @@ public class SecurityConfiguration {
                         requestMatchers("/api/add-material","/api/update-material/**"
                          ,"/api/count-admins","/api/counts-receptionist","/api/counts-managers",
                                 "/api/counts-technician","/api/counts-employees","/get-employee/**"
-                        ,"/api/soft-delete/**","/api/hard-delete/**","/api/material-delivery",
+                        ,"/api/soft-delete/order/**","/api/hard-delete/**","/api/material-delivery",
                                 "/api/fire-employee/**","/api/count-fired","/api/terminated-employees"
                         ,"/api/recover-employee/**","/api/soft-delete/**","/api/recover-material/**",
                                 "/api/deleted-materials","/api/count-deleted").hasAnyRole("ADMIN","MANAGER").

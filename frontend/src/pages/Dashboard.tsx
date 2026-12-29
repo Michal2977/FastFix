@@ -6,6 +6,8 @@ import  "../styles/SideBar.css"
 import { Archive, CheckCheck, CheckCircle, ClipboardList, ClipboardPlus, Clock, HistoryIcon, Package, Trash2, Users, Zap } from "lucide-react";
 import "../styles/DashBoard.css";
 
+import "../styles/Information.css";
+
 function Dashboard(){
 
      const [user, setUser] = useState<any>(null);
@@ -199,12 +201,6 @@ function Dashboard(){
     <>
         {loading ? <p className="dash-loading">Loading......</p> : user ?  (
          <div className="dashboard-container">
-            <SideBar logout = {logout} user= {user} admin={admin} manager={manager} receptionist={receptionist} technican={technican} countAcceptedOrders={countAcceptedOrders} countInProgressOrders={countInProgressOrders}
-             countCompletedOrders={countCompletedOrders} countAllOrders={countAllOrders} countAllMaterials={countAllMaterials}
-             countAllAdmins = {countAllAdmins} countAllReceptionist={countAllReceptionist} countAllManagers={countAllManagers}
-             countAllTechnician={countAllTechnician} countAllEmployees = {countAllEmployees} 
-             countAllSoftDeleted={countAllSoftDeleted} countAllClosedOrders={countAllClosedOrders}
-              countAllFiredEmployees={countAllFiredEmployees} countDeletedMaterials={countDeletedMaterials} />
 
              <div className="dash-container"> 
               <div className="dash-welcome"> 

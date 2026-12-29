@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../config";
-import { Search, User } from "lucide-react";
+import { CheckCircle, Search, User } from "lucide-react";
 
 
 function AcceptedOrders() {
@@ -22,8 +22,7 @@ function AcceptedOrders() {
     useEffect(() => {
         const findOrders = async() => {
             try{
-                const response = await fetch(`${API_URL}/api/accepted-orders?page=${page}
-                    &size=${pageSize}&search=${encodeURIComponent(search)}`,{
+                const response = await fetch(`${API_URL}/api/accepted-orders?page=${page}&size=${pageSize}&search=${encodeURIComponent(search)}`,{
                     credentials : "include"
                 });
 
@@ -117,7 +116,7 @@ function AcceptedOrders() {
         if (!admin && !manager ) {return;}
         try{
             const csrfToken = getCsrfToken();
-            const response = await fetch(`${API_URL}/api/soft-delete/${id}`,{
+            const response = await fetch(`${API_URL}/api/soft-delete/order/${id}`,{
                 method : "DELETE",
                 credentials : "include",
                 headers : { "X-XSRF-TOKEN" : csrfToken ?? ""}
@@ -141,7 +140,7 @@ function AcceptedOrders() {
                 setTimeout(() => {
                     setSuccessMessage("");
                     window.location.reload();
-                });
+                },3000);
             }
             
         }catch(error){
@@ -150,36 +149,44 @@ function AcceptedOrders() {
     }
     return(
       <div>
-        {failedMessage && (
-            <p>{failedMessage}</p>
-        )}
+        <div className="information-success">
         {successMessage && (
-            <p>{successMessage}</p>
+            <h1>{successMessage}</h1>
         )}
-       {loading ? <p>Loading...</p> : orders ? (
+          </div>
+          <div className="information-failed">
+        {failedMessage && (
+            <h1>{failedMessage}</h1>
+        )}
+        </div>
+       {loading ? <p className="dash-loading">Loading...</p> : orders ? (
         <>
 
-        <div className="d-flex align-items-center gap-2 mb-3">
-            <form className="hstack gap-2" role="search" onSubmit={(e) => {e.preventDefault();setPage(0);
+        <div className="orders-container">
+             <h1><CheckCircle size={15}/> Accepted Orders</h1>
+            <div className="searchBar">
+            <form  role="search" onSubmit={(e) => {e.preventDefault();setPage(0);
                 setSearch(prev => prev.trim());
             }}>
-                <input className="form-control" type="search" placeholder="search Orders" value={search}
+                <input  type="search" placeholder="search Orders" value={search}
                 onChange={(e) => setSearch(e.target.value)}/>
-                <button className="btn-solid btn-icon theme-secondary" type="submit"><Search size={16}/></button>
+                <button  type="submit"><Search size={16}/></button>
             </form>
         </div>
  
-
+ <div className="page-size">
     <p>found : {totalElements}</p>
     <label>Display:</label>
-    <select className="form-select w-auto" value={pageSize}
+    <select  value={pageSize}
     onChange={(e) => {setPageSize(Number(e.target.value));setPage(0);}}>
         <option value={10}>10</option>
         <option value={20}>20</option>
         <option value={50}>50</option>
         <option value={100}>100</option>
     </select>
-        <table className="table">
+    </div>
+<div className="table-container">
+        <table className="orders-table">
          <thead>
      <tr>
     <th scope="col">Staus</th>
@@ -187,12 +194,14 @@ function AcceptedOrders() {
     <th scope="col">cusomer  </th>
     <th scope="col">amount</th>
     <th scope="col">order created</th>
+    {user && (admin || manager || technican) && (
     <th scope="col">Actions</th>
+      )}
     </tr>
       </thead>
       <tbody>
         {orders.map((order : any) => (
-    <tr key={order?.id}>
+    <tr key={order?.id} onClick={() => navigate(`/dashboard/order-details/${order.id}`)}>
     
     <td>{order?.deviceStatus}</td>
      <td>{order?.id}</td>
@@ -200,17 +209,11 @@ function AcceptedOrders() {
      <td>{order?.deviceDto.length}</td>
     <td>{new Date(order?.createAt).toLocaleString("pl-PL")}</td>
     <td>
-         <Link to={`/dashboard/order-details/${order.id}`}>Detials</Link>
-         <br/>
          {user && (admin || manager) && (
-               <button type="button" className="btn btn-danger" onClick={() => softDelete(order.id)}>Delete</button>
+               <button type="button" className="order-delete" onClick={(e) => {e.stopPropagation();softDelete(order.id);}}>Delete</button>
          )}
          {user && (admin || technican) && (
-            <>
-        <button type="submit" className="btn btn-success" onClick={() => startOrder(order?.id)}>Start Order</button>
-        
-     
-            </>
+        <button type="submit" className="order-start"  onClick={(e) =>{e.stopPropagation();startOrder(order?.id);} }>Start Order</button>
          )}
     </td>
     </tr>
@@ -218,24 +221,26 @@ function AcceptedOrders() {
     ))}
   </tbody>
 </table>
-<div className="d-flex justify-content-center align-items-center gap-3 mt-3">
-    <button className="btn btn-secondary" disabled={page=== 0}
+</div>
+<div className="navigation">
+    <button className="previous" disabled={page=== 0}
     onClick={() => setPage(prev => prev - 1)}>Previous</button>
 
     {Array.from({length : totalPages},(_,index) => (
-        <button key={index} className={`btn ${page === index ? "btn-primary" : "btn-outline-primary"}`}
+        <button key={index} className={`btn ${page === index ? "previous" : "next"}`}
         onClick={() => setPage(index)}>{index + 1}</button>
     ))}
-    <button className="btn btn-secondary" disabled={page + 1 >=totalPages}
+    <button className="next" disabled={page + 1 >=totalPages}
         onClick={() => setPage(prev => prev +1) }>Next</button>
+</div>
 </div>
 
         </>
        ) :(
-        <>
+        <div className="dash-unable">
         <p>Unable to load orders information.</p>
         <button onClick={() => window.location.reload()}>Refresh Page</button>
-        </>
+        </div>
        ) }
       </div>
     );

@@ -7,6 +7,8 @@ overflow-x: hidden;
 
 .nav-container {
      position: relative;
+     text-align: center;
+     justify-content: center;
     top: 10px;
     left: 10px;
     width: clamp(200px, 20vw, 350px);

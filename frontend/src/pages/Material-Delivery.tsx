@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../config";
-import { Search } from "lucide-react";
+import { Search, Truck } from "lucide-react";
 
 
 
@@ -45,83 +45,89 @@ function MaterialDelivery(){
     return(
      
         <div>
-            {loading ? <p>Loading...</p> : deliveryHistory ? (
+            {loading ? <p className="dash-loading">Loading...</p> : deliveryHistory ? (
                 <>
-                <form className="hstack gap-2" role="search" onSubmit={(e) => {e.preventDefault(); setPage(0);
+        <div className="orders-container">
+            <h1><Truck size={15}/>Closed Orders</h1>
+             <div className="searchBar">
+            <form  role="search" onSubmit={(e) => {e.preventDefault();setPage(0);
                 setSearch(prev => prev.trim());
-             }}>
-          <input className="form-control" type="search" placeholder="Search materials" value={search}
-          onChange={(e) => setSearch(e.target.value)} />
-          <button className="btn-solid btn-icon theme-secondary" type="submit">
-            <Search size={16}/>
-          </button>
-        </form>
-        <h1>Found : {totalElements}</h1>
-        <select  className="form-select w-auto"  value={pageSize} 
+            }}>
+                <input  type="search" placeholder="search Orders" value={search}
+                onChange={(e) => setSearch(e.target.value)}/>
+                <button  type="submit"><Search size={16}/></button>
+            </form>
+            </div>
+        </div>
+
+<div className="page-size">
+        <p>Found : {totalElements}</p>
+        <select   value={pageSize} 
         onChange={(e) => {setPageSize(Number(e.target.value));setPage(0);}}>
             <option value={10}>10</option>
             <option value={20}>20</option>
             <option value={50}>50</option>
              <option value={100}>100</option>
         </select>
-          
+          </div>
                 {deliveryHistory.length === 0 ? (
-                    <p>No Delivery History </p>
+                    <p className="delivery-empty">No Delivery History </p>
                 ) : (
                     <>
-                    <table className="table">
+                        <div className="table-container">
+                    <table className="orders-table">
                 <thead>
                 <tr>
-                 <th scope="col">Number</th>
-                 <th scope="col">Date</th>
+                <th scope="col">Number</th>
+                <th scope="col">Date</th>
                 <th scope="col">Amount </th>
                 <th scope="col">firstName</th>
                 <th scope="col">lastName</th>
                 <th scope="col">Email</th>
-                 <th scope="col">Details</th>
+                <th scope="col">Action</th>
                  </tr>
                 </thead>
                <tbody>
                 {deliveryHistory.map((delivery : any) => (
-                <tr key={delivery.id}>
+                <tr key={delivery.id} onClick={() => navigate(`/dashboard/delivery-details/${delivery.id}`)}>
                 <td>{delivery.id}</td>
                   <td>{new Date(delivery.deliveredAt).toLocaleString("pl-PL")}</td>
                  <td>{delivery?.amount}</td>
                 <td>{delivery?.userDto?.firstName}</td>
                 <td>{delivery?.userDto?.lastName}</td>
                  <td>{delivery?.userDto?.email}</td>
-                  <td><Link to={`/dashboard/delivery-details/${delivery.id}`}>Details</Link></td>
+                  <td><Link to={`/dashboard/delivery-details/${delivery.id}`} className="order-complete">Details</Link></td>
 
              </tr>
                 ))}
   </tbody>
 </table>
-<div className="d-flex justify-content-center align-items-center gap-3 mt-3">
+</div>
+<div className="navigation">
 
-    <button  className="btn btn-secondary"  disabled={page === 0} onClick={() => setPage(prev => prev - 1)}>
+    <button  className="previous"  disabled={page === 0} onClick={() => setPage(prev => prev - 1)}>
         Previous
     </button>
   
     {Array.from({length : totalPages},(_, index) => (
-        <button key={index} className={`btn ${page === index ? "btn-primary" : "btn-outline-primary"}`}
+        <button key={index} className={`btn ${page === index ? "previous" : "next"}`}
         onClick={() => setPage(index)}>{index + 1}</button>
     ))}
 
-    <button className="btn btn-secondary"  disabled={page + 1 >= totalPages}
+    <button className="next"  disabled={page + 1 >= totalPages}
         onClick={() => setPage(prev => prev + 1)}> Next</button>
 
 </div>
 </>
-
                  )}
                 </>
             ) : (
-                <>
+                <div className="dash-unable">
                 <p>Unable to delivery information</p>
                 <button onClick={() => window.location.reload()}>
                     Refresh Page
                 </button>
-                </>
+                </div>
             )}
         </div>
         

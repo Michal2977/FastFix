@@ -106,7 +106,7 @@ public class DeviceIntakeController {
 
     }
 
-    @DeleteMapping("/soft-delete/{id}")
+    @DeleteMapping("/soft-delete/order/{id}")
     public ResponseEntity<?> softDelete(@PathVariable("id")Long id){
         deviceIntake.softDeleteDeviceIntake(id);
         return ResponseEntity.ok().body(new ApiResponse("Order has been Deleted"));

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../config";
-import { Search } from "lucide-react";
+import { Package, Search } from "lucide-react";
 
 
 function AllMaterials(){
@@ -63,16 +63,24 @@ function AllMaterials(){
         credentials : 'include',
         method : "POST",
         headers : {"Content-Type" : "application/json", "X-XSRF-TOKEN" : csrfToken ?? ""},
-        body : JSON.stringify({
-            deliveryDto : delivery
-        })
+    body: JSON.stringify({
+    deliveryDto: delivery.map((item: any) => ({
+        materials: {
+            id: item.materials.id,
+            deleted: false
+        },
+        amount: item.amount
+    }))
+})
        });
-       if(resposne.status === 401){
+       
+       if(resposne.status === 401 ){
         navigate("/login");
         return;
        }
-       
+
       const text  = await resposne.json();
+
       if(resposne.status === 400){
                 setFailedMessage(text.message);
         setTimeout(() => {
@@ -104,37 +112,45 @@ function AllMaterials(){
     return(
 
         <>
+        <div className="information-success">
         {successMessage && (
             <h1>{successMessage}</h1>
         )}
-         {failedMessage && (
+          </div>
+          <div className="information-failed">
+        {failedMessage && (
             <h1>{failedMessage}</h1>
         )}
-         {loading ? <p>Loading...</p> : materials ? (
+        </div>
+         {loading ? <p className="dash-loading">Loading...</p> : materials ? (
            <>
-       <div className="d-flex align-items-center gap-2 mb-3">
-             <form className="hstack gap-2" role="search" onSubmit={(e) => {e.preventDefault(); setPage(0);
+       <div className="orders-container">
+        <h1><Package size={15}/>All Materials</h1>
+          <div className="searchBar">
+             <form  role="search" onSubmit={(e) => {e.preventDefault(); setPage(0);
                 setSearch(prev => prev.trim());
              }}>
-          <input className="form-control" type="search" placeholder="Search materials" value={search}
+          <input  type="search" placeholder="Search materials" value={search}
           onChange={(e) => setSearch(e.target.value)} />
-          <button className="btn-solid btn-icon theme-secondary" type="submit">
-            <Search size={16}/>
-          </button>
+          <button type="submit"><Search size={16}/> </button>
         </form>
-        <h1>Found : {totalElements}</h1>
-         <label>Display:</label>
-         <select className="form-select w-auto" value={pageSize}
+        </div>
+
+         <div className="page-size">
+        <p>Found : {totalElements}</p>
+        <label>Size:</label>
+         <select value={pageSize}
            onChange={(e) => {setPageSize(Number(e.target.value));setPage(0); }} >    
         <option value={10}>10</option>
         <option value={20}>20</option>
         <option value={50}>50</option>
         <option value={100}>100</option>
     </select>
+    </div>
 </div>
-      <div className="table-responsive">
-    <table className="table table-striped table-hover table-bordered align-middle">
-        <thead className="table-dark">
+       <div className="table-container">
+    <table className="orders-table">
+        <thead >
             <tr>
                 <th>Picture</th>
                 <th>Name</th>
@@ -149,53 +165,37 @@ function AllMaterials(){
         <tbody>
             {materials.map((material : any) => (
 
-            <tr key={material?.id}>
+            <tr key={material?.id} onClick={() => navigate(`/dashboard/all-materials/details/${material.id}`)}>
                 <td>
                     <img src= {material.picture ? `data:${material.pictureContentType};base64,${material.picture}` : "/no_image.png"}
-                    width={"200px"}height={"200px"} alt="no Image" />
-
-    
+                    width={"60px"}height={"60px"} alt="no Image" />
                 </td>
-
                 <td>{material?.name}</td>
-
                 <td>
                     {material?.amount} {material?.materialUnit}
                 </td>
-
                 <td>
                     {material?.packageSize} {material?.packageUnit}
                 </td>
-
                 <td>
                     {material?.price} {material?.currency}
                 </td>
-
                 <td>
                     {material?.amount * material?.packageSize} {material?.packageUnit}
                 </td>
-
                 <td>
                     <div className="d-flex gap-2">
-                        <>
-                        <Link
-                            className="btn btn-primary btn-sm"
-                            to={`/dashboard/all-materials/details/${material.id}`}
-                        > Details </Link>
-
-                        <Link to={`/dashboard/all-materials/delivery-material/${material.id}`}>Delivery History</Link>
-                        </>
-     
-
+                      <Link to={`/dashboard/all-materials/delivery-material/${material.id}`} className="order-complete"
+                      onClick={(e) => {e.stopPropagation();}}>
+                      Delivery History</Link>
                         {user && (admin || manager) && (
                             <>
-                            <Link
-                                className="btn btn-warning btn-sm"
-                                to={`/dashboard/all-materials/update-material/${material.id}`}
-                            >Update</Link>
-                            <br/>
-                            <button className="btn btn-success"
-                            onClick={() => setDelivery(prev => {
+                        <Link
+                        className="order-update" to={`/dashboard/all-materials/update-material/${material.id}`} 
+                        onClick={(e) => {e.stopPropagation();}}>Update</Link>
+
+                            <button className="order-start" 
+                            onClick={(e) => {e.stopPropagation();setDelivery(prev => { 
                                 if(prev.some((item : any) => item.materials.id === material.id)){
                                     return prev;
                                 }
@@ -204,7 +204,7 @@ function AllMaterials(){
                                     amount : 0
 
                                 }]
-                            })}>{delivery.some((item : any) => item.materials.id === material.id) ? "Added" : "ADD"}</button>
+                            })}}>{delivery.some((item : any) => item.materials.id === material.id) ? "Added" : "ADD"}</button>
                         </>
                         )}
                     </div>
@@ -214,58 +214,55 @@ function AllMaterials(){
         </tbody>
     </table>
 </div>
-<div className="d-flex justify-content-center align-items-center gap-3 mt-3">
+<div className="navigation">
 
-    <button  className="btn btn-secondary"  disabled={page === 0} onClick={() => setPage(prev => prev - 1)}>
+    <button  className="previous"  disabled={page === 0} onClick={() => setPage(prev => prev - 1)}>
         Previous
     </button>
-  
     {Array.from({length : totalPages},(_, index) => (
-        <button key={index} className={`btn ${page === index ? "btn-primary" : "btn-outline-primary"}`}
+        <button key={index} className={`btn ${page === index ? "previous" : "next"}`}
         onClick={() => setPage(index)}>{index + 1}</button>
     ))}
 
-    <button className="btn btn-secondary"  disabled={page + 1 >= totalPages}
+    <button className="next"  disabled={page + 1 >= totalPages}
         onClick={() => setPage(prev => prev + 1)}> Next</button>
-
 </div>
- <section className="card mt-4">
-    <div className="card-body">
-        <h4 className="card-title">Choosen Materail</h4>
+ <section className="material-select">
+        <h4 >Choosen Material</h4>
         <form onSubmit={materialDelivery}>
         {delivery.map((item: any, index: number) => (
-            <div key={`${item.materials.id}`} className="border rounded p-3 mb-3">
+            <div key={`${item.materials.id}`} >
 
             <h5>{materials.find((m: any) => m.id === item.materials.id)?.name}</h5>
 
                 <label>currenct amount {materials.find((m : any) => m?.id === item.materials.id)?.amount} </label>
  
-                <input type="number"className="form-control" value={item.amount} required min={0}
+                <input type="number" value={item.amount} required min={0}
                     onChange={(e) => setDelivery(prev =>prev.map((current: any, i: number) =>
                             i === index ? { ...current, amount: e.target.value === "" ? ""
                                  :Number(e.target.value) } : current )
                     )} />
  
-                <button className="btn btn-danger mt-2" onClick={() => setDelivery(prev =>
+                <button onClick={() => setDelivery(prev =>
                  prev.filter((_: any, i: number) => i !== index)  )} >
                     Remove </button>
 
                 
             </div>
         ))}
-                        <button className="btn btn-success" type="submit">Complete Order</button>
+        <button className="order-procces"    type="submit">Complete Order</button>
         </form>
-    </div>
+    
 </section>
    </>
    
         ) : (
-            <>
+            <div className="dash-unable">
                 <p>Unable to materials information</p>
                 <button onClick={() => window.location.reload()}>
                     Refresh Page
                 </button>
-            </>
+            </div>
         )}
     </>
 );

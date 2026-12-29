@@ -14,7 +14,7 @@ import java.util.List;
 public interface DeviceIntakeRepository extends JpaRepository<DeviceIntake,Long> {
 
 
-    @Query(value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device  " +
+    @Query(value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device   " +
             " JOIN FETCH d.customer c WHERE d.deleted = false  ORDER BY d.createAt DESC "
     ,countQuery = "SELECT COUNT(d) FROM DeviceIntake d WHERE d.deleted = false AND " +
             " d.deviceStatus IN('ACCEPTED','IN_PROGRESS','COMPLETED','CLOSED')")
@@ -34,13 +34,17 @@ public interface DeviceIntakeRepository extends JpaRepository<DeviceIntake,Long>
 
     @Query(value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer WHERE d.deleted = false AND " +
             " d.deviceStatus = 'ACCEPTED' " +
-            " ORDER BY d.createAt DESC ",countQuery = "SELECT COUNT(d) FROM DeviceIntake d  WHERE d.deviceStatus ='ACCEPTED'")
+            " ORDER BY d.createAt DESC ",countQuery = "SELECT COUNT(d) FROM DeviceIntake d  WHERE" +
+            " d.deleted = false AND  d.deviceStatus ='ACCEPTED'")
     Page<DeviceIntake> findAllDeviceIntakeAccepted(Pageable pageable);
 
     @Query("SELECT d FROM DeviceIntake d JOIN d.customer c WHERE d.deleted = false AND  d.deviceStatus = 'ACCEPTED' AND " +
             "(LOWER(c.customerFirstName) LIKE LOWER (CONCAT('%', :search , '%'))" +
             "OR CAST (d.id AS string) = :search)")
     Page<DeviceIntake> searchAllAcceptedOrders(@Param("search")String search,Pageable pageable);
+
+    @Query("SELECT COUNT(d) FROM DeviceIntake d WHERE d.deleted = false AND  d.deviceStatus = 'ACCEPTED'")
+    long countAcceptedOrders();
 
     @Query(value = "SELECT d FROM DeviceIntake d JOIN FETCH d.device JOIN FETCH d.customer " +
             "WHERE d.deleted = false AND d.deviceStatus = 'CLOSED' ORDER BY d.createAt DESC"
@@ -77,8 +81,7 @@ public interface DeviceIntakeRepository extends JpaRepository<DeviceIntake,Long>
     Page<DeviceIntake> searchAllOrders(@Param("search")String search,Pageable pageable);
 
 
-    @Query("SELECT COUNT(d) FROM DeviceIntake d WHERE d.deleted = false AND  d.deviceStatus = 'ACCEPTED'")
-    long countAcceptedOrders();
+
 
     @Query("SELECT COUNT(d) FROM DeviceIntake d WHERE d.deviceStatus = 'IN_PROGRESS'")
     long countInProgressOrders();
@@ -87,7 +90,7 @@ public interface DeviceIntakeRepository extends JpaRepository<DeviceIntake,Long>
     long countCompletedOrders();
 
     @Query("SELECT COUNT(d) FROM DeviceIntake d WHERE d.deleted = false AND " +
-            "d.deviceStatus IN ('COMPLETED','ACCEPTED','IN_PROGRESS')")
+            "d.deviceStatus IN ('COMPLETED','ACCEPTED','IN_PROGRESS','CLOSED')")
     long countAllOrders();
 
     @Query("SELECT COUNT(d) FROM DeviceIntake d WHERE d.deleted = false AND d.deviceStatus = 'CLOSED'")

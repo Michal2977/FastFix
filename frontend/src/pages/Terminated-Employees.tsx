@@ -1,7 +1,7 @@
 import { use, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API_URL } from "../../config";
-import { Search } from "lucide-react";
+import { Search, UserX } from "lucide-react";
 
 
 function TerminatedEmploees(){
@@ -78,25 +78,35 @@ function TerminatedEmploees(){
 
     return(
  <div>
-        {loading ? <p>Loading...</p> : employees ? (
-           <>
+        {loading ? <p className="dash-loading">Loading...</p> : employees ? (
+          <>
+         <div className="orders-container">
+               <h1><UserX size={15}/>Terminated Employees</h1>
+                <div className="searchBar">
+            <form  role="search" onSubmit={(e) => {e.preventDefault();setPage(0);
+                setSearch(prev => prev.trim());
+            }}>
+                <input  type="search" placeholder="search Employees" value={search}
+                onChange={(e) => setSearch(e.target.value)}/>
+                <button  type="submit"><Search size={16}/></button>
+            </form>
+          </div>
+          </div>
+          
+           <div className="page-size">
            <p>Found : {totalElements} employees</p>
-               <label>Display:</label>
-               <select className="form-select w-auto" value={pageSize}
+               <label>size:</label>
+               <select  value={pageSize}
                onChange={(e) => {setPageSize(Number(e.target.value));setPage(0)}}>
                 <option value={10}>10</option>
                 <option value={20}>20</option>
                 <option value={50}>50</option>
                 <option value={100}>100</option>
                </select>
+           </div>
 
-            <input className="form-control" type="search" placeholder="Search materials" value={search}
-          onChange={(e) => setSearch(e.target.value)} />
-          <button className="btn-solid btn-icon theme-secondary" type="submit">
-            <Search size={16}/>
-          </button>
-     
-           <table className="table">
+          <div className="table-container">
+           <table className="orders-table">
   <thead>
     <tr>
      <th scope="col">picture</th>
@@ -105,59 +115,57 @@ function TerminatedEmploees(){
       <th scope="col">Last Name</th>
       <th scope="col">Email</th>
       <th scope="col">Role</th>
-      <th scope="col">Actions</th>
+      <th scope="col">Action</th>
     </tr>
   </thead>
   <tbody>
     {employees?.map((employee : any) => (
-     <tr key={employee?.id}>
+     <tr key={employee?.id} onClick={() => navigate(`/dashboard/all-employees/get-employee/${employee?.id}`)}>
       <td>
         <img src={employee.picture ? `data:${employee.pictureContentType};base64,${employee.picture}` : "/no_image.png"}
-        width={"200px"} height={"200px"} alt="no Image"/>
+        width={"70px"} height={"70px"} alt="no Image"/>
       </td>
         <td>{employee?.id}</td>
       <td>{employee?.firstName}</td>
       <td>{employee?.lastName ?? ""}</td>
       <td>{employee?.email ?? ""}</td>
      <td>{employee?.roleDto?.map((role : any) => role.role)}</td>
-
-    <td><Link to={`/dashboard/all-employees/get-employee/${employee?.id}`}>Details</Link>
-    <br/>
-    <Link to={`/dashboard/all-employees/update-employee/${employee?.id}`}>Change Data</Link>    
+    <td>
+    <Link className="order-complete"  to={`/dashboard/all-employees/update-employee/${employee?.id}`}
+    onClick={(e) => {e.stopPropagation();}}>Change Data</Link>    
     </td>
     </tr>
     ))}
-  
 
- 
   </tbody>
 </table>
-<div className="d-flex justify-content-center align-items-center gap-3 mt-3">
+</div>
 
-    <button  className="btn btn-secondary"  disabled={page === 0} onClick={() => setPage(prev => prev - 1)}>
+<div className="navigation">
+    <button  className="previous"  disabled={page === 0} onClick={() => setPage(prev => prev - 1)}>
         Previous
     </button>
-  
     {Array.from({length : totalPages},(_, index) => (
-        <button key={index} className={`btn ${page === index ? "btn-primary" : "btn-outline-primary"}`}
+        <button key={index} className={`btn ${page === index ? "previous" : "next"}`}
         onClick={() => setPage(index)}>{index + 1}</button>
     ))}
-
-    <button className="btn btn-secondary"  disabled={page + 1 >= totalPages}
+    <button className="next"  disabled={page + 1 >= totalPages}
         onClick={() => setPage(prev => prev + 1)}> Next</button>
-
 </div>
+
            </>
+           
         ) : (
-            <>
+            <div className="dash-unable">
                 <p>Unable to employees information</p>
                 <button onClick={() => window.location.reload()}>
                     Refresh Page
                 </button>
-            </>
+            </div>
         )}
 
     </div>
+    
     )
 }
 
