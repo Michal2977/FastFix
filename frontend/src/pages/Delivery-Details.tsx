@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../config";
+import { Package, Truck, User } from "lucide-react";
+import "../styles/Delivery-Details.css";
 
 
 function DeliveryDetails(){
@@ -41,46 +43,48 @@ function DeliveryDetails(){
 
     return(
         <div>
-          {loading ? <p>Loading...</p> : delivery ? (
+          {loading ? <p className="dash-loading">Loading...</p> : delivery ? (
             <>
-            <img src= {delivery?.userDto?.picture ? `data:${delivery?.userDto.pictureContentType}
-            ,base64;${delivery?.userDto?.picture}`  : "/no_image.png"} width={"200px"} height={"200px"} alt="No img"/>
-             <h1>{delivery?.userDto?.firstName}</h1>
-             <h1>{delivery?.userDto?.lastName}</h1>
-             <h1>{delivery?.userDto?.email}</h1>
 
-             <p>numer materialu {delivery?.id}</p>
-             <p> ilosc {delivery?.amount}</p>
-             <p>data {new Date(delivery?.deliveredAt).toLocaleString("pl-PL")}</p>
+            <div className="delivery-de">
+            <h1><User size={15}/>Employee</h1>
+            <img src= {delivery?.userDto?.picture ? 
+            `data:${delivery?.userDto.pictureContentType};base64,${delivery?.userDto?.picture}`  
+              : "/no_image.png"}  alt="No imag"/>
+            <input placeholder="First Name" type="text" value={delivery?.userDto?.firstName} readOnly/>
+            <input placeholder="Last Name" type="text" value={delivery?.userDto?.lastName} readOnly/>
+            <input placeholder="email" type="email" value={delivery?.userDto?.email} readOnly/>
+    
 
-             <br/>
-             <span>{delivery?.materials?.name}</span>
-             <br/>
-            <span>current amount {delivery?.materials?.amount}</span>
-            <br/>
-            <span>{delivery?.materials?.materialUnit}</span>
-            <br/>
-            <span>{delivery?.materials?.packageSize}</span>
-            <br/>
-            <span>{delivery?.materials?.packageUnit}</span>
-            <br/>
-            <span>{delivery?.materials?.description}</span>
-            <br/>
-             <span>{delivery?.materials?.price}</span>
-             <span>{delivery?.materials?.currency}</span>
-             <br/>
+            <h1><Truck size={15}/>Delivery</h1>
+            <input placeholder="Delivery no" type="text" value={  " delivery Number: " + delivery?.id } readOnly/>
+            <input placeholder="delivery amount" type="text" value={" delivery amount: " +delivery?.amount} readOnly/>
+            <input placeholder="Date" type="text" value={new Date(delivery?.deliveredAt).toLocaleString("pl-PL")} readOnly/>
+
+            <h1><Package size={15}/>Materials</h1>
+            <input placeholder="material name" type="text" value={delivery?.materials?.name} readOnly/>
+
+            <input placeholder="materials amount" type="text" value={delivery?.materials?.amount} readOnly/>
+            <input placeholder="materials unit" type="text" value={delivery?.materials?.materialUnit} readOnly/>
+            <input placeholder="materials package size" type="text" value={delivery?.materials?.packageSize} readOnly/>
+            <input placeholder="materials package unit" type="text" value={delivery?.materials?.packageUnit} readOnly/>
+
+            <textarea placeholder="materials amount"  value={delivery?.materials?.description} readOnly/>
+
+            <input placeholder="materials price" type="text" value={delivery?.materials?.price} readOnly/>
+            <input placeholder="materials currency" type="text" value={delivery?.materials?.currency} readOnly/>
+
              <img src={delivery?.materials?.picture ? `data:${delivery?.materials?.pictureContentType}
-             ,base64;${delivery?.materials?.picture}` : "/no_image.png"} width={"200px"} height={"200px"} alt="No Image"/>
-
-             <p></p>
+             ,base64;${delivery?.materials?.picture}` : "/no_image.png"} alt="No Image"/>
+            </div>
             </>
           ) : (
-            <>
+            <div className="dash-unable">
              <p>Unable to delivery information</p>
-         <button onClick={() => window.location.reload()}>
+             <button onClick={() => window.location.reload()}>
           Refresh Page
         </button>
-            </>
+            </div>
           )}
         </div>
     )

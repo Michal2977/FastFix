@@ -1,0 +1,226 @@
+.create-empl {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.create-empl form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    width: 100%;
+    max-width: 600px;
+    padding: 25px;
+    box-sizing: border-box;
+    background: #172438;
+    border: 1px solid #263449;
+    border-radius: 15px;
+}
+
+.create-empl h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 10px;
+    padding-bottom: 12px;
+    color: #E2E8F0;
+    font-size: 22px;
+    text-align: center;
+    border-bottom: 1px solid #334155;
+}
+
+.create-empl input,
+.create-empl select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px;
+    box-sizing: border-box;
+    background: #0B1120;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    color: #E2E8F0;
+    font-size: 14px;
+    text-align: center;
+}
+
+.create-empl input:focus,
+.create-empl select:focus {
+    outline: none;
+    border-color: #2563EB;
+}
+
+
+.create-empl select {
+    text-align: center;
+    text-align-last: center;
+    cursor: pointer;
+}
+
+.create-empl select option {
+    text-align: center;
+}
+
+
+.create-empl .file-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 85px;
+    padding: 10px;
+    box-sizing: border-box;
+    background: #0B1120;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.create-empl .file-upload input {
+    display: none;
+}
+
+.create-empl .file-upload span {
+    padding: 8px 14px;
+    background: #263449;
+    color: #E2E8F0;
+    border: 1px solid #475569;
+    border-radius: 6px;
+}
+
+.create-empl .file-upload p {
+    margin: 0;
+    color: #E2E8F0;
+    font-size: 13px;
+    text-align: center;
+}
+
+.create-empl img {
+    display: block;
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    padding: 8px;
+    margin: 0 auto;
+    box-sizing: border-box;
+    background: #0B1120;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+.create-empl button {
+    width: 100%;
+    min-height: 44px;
+    background: #2563EB;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.create-empl button:hover {
+    background: #1D4ED8;
+}
+
+@media (min-width: 901px) {
+    .create-empl form {
+        max-width: 750px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .create-empl h1,
+    .create-empl select,
+    .create-empl input[type="email"],
+    .create-empl input[type="password"],
+    .create-empl .file-upload,
+    .create-empl img,
+    .create-empl button {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 900px) {
+    .create-empl {
+        padding: 15px;
+    }
+
+    .create-empl form {
+        max-width: 550px;
+    }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+    .create-empl {
+        min-height: 100dvh;
+        padding: 15px;
+    }
+
+    .create-empl form {
+        width: 100%;
+        max-width: 550px;
+        padding: clamp(15px, 4vw, 25px);
+    }
+}
+
+
+@media (max-width: 900px) and (orientation: landscape) {
+    .create-empl {
+        min-height: 100dvh;
+        padding: 15px;
+        align-items: flex-start;
+    }
+
+    .create-empl form {
+        width: clamp(400px, 75vw, 600px);
+        max-width: 100%;
+        padding: 18px;
+    }
+
+    .create-empl img {
+        width: 100px;
+        height: 100px;
+    }
+}
+
+@media (max-width: 480px) and (orientation: portrait) {
+    .create-empl {
+        padding: 10px;
+    }
+
+    .create-empl form {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .create-empl h1 {
+        font-size: 19px;
+    }
+
+    .create-empl input,
+    .create-empl select {
+        font-size: 13px;
+    }
+}
+
+
+@media (max-width: 480px) and (orientation: landscape) {
+    .create-empl form {
+        width: 95%;
+        padding: 12px;
+    }
+
+    .create-empl h1 {
+        font-size: 18px;
+    }
+}

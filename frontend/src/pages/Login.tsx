@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { API_URL } from "../../config";
+import "../styles/Login.css";
 
 
 function Login(){
@@ -116,22 +117,30 @@ useEffect(() => {
 
     return(
         <div>
-            {inncorectMessage && (
-                <h1>{inncorectMessage}</h1>
-            )}
-            {correctMessage && (
-                <h1>{correctMessage}</h1>
-            )} 
-        <form onSubmit={login}>  
-         <input type="email" placeholder="email" value={email}  onChange={(e) => setEmail(e.target.value)} required/>
-         <br/>
-         <input type="password" placeholder="password" value={password} onChange={(e) => setPassword(e.target.value)} required/>
-         <br/>
-         <button type="submit" className="btn btn-success">Sign In</button>
-         <br/>
-         <Link to={"/resend-email"}>Resend Email</Link>
-         <Link to={"/forgot-password"}>Forgot Passowrd?</Link>
-         </form>
+        <div className="information-success">
+        {correctMessage && (
+            <h1>{correctMessage}</h1>
+        )}
+          </div>
+          <div className="information-failed">
+        {inncorectMessage && (
+            <h1>{inncorectMessage}</h1>
+        )}
+        </div>
+
+<div className="login-container">
+<form onSubmit={login}>
+    <h1>Login</h1>
+    <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required/>
+    <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required/>
+    <button type="submit" className="btn btn-success">Sign In</button>
+    <div className="login-links">
+        <Link to="/resend-email">Resend Email</Link>
+        <Link to="/forgot-password">Forgot Password?</Link>
+        
+    </div>
+</form>
+</div>
         </div>
       
     )

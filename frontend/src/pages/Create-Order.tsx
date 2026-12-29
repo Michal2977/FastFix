@@ -3,6 +3,8 @@ import { API_URL } from "../../config";
 import { useNavigate } from "react-router-dom";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
+import "../styles/Create-Order.css";
+import { Laptop, User } from "lucide-react";
 
 
 function CreateOrder () {
@@ -87,39 +89,45 @@ function CreateOrder () {
 
     return(
         <div>
-          <form onSubmit={createOrderRequest}>
-            <div>
-                {successMessage && (
-                    <h1>{successMessage}</h1>
-                )}
-                     {failedMessage && (
-                    <h1>{failedMessage}</h1>
-                )}
-                <h1>Customer Information</h1>
+         
+            
+        <div className="information-success">
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
+          </div>
+          <div className="information-failed">
+        {failedMessage && (
+            <h1>{failedMessage}</h1>
+        )}
+        </div>
+                <div className="create-order-container">
+                <form onSubmit={createOrderRequest}>
+                <h1><User size={15}/>Customer Information</h1>
                 <input type="text" placeholder="customer First Name" value={createOrder.customerFirstName} required
                 minLength={2} maxLength={30}
                 onChange={(e) => setCreateOrder({...createOrder,customerFirstName : e.target.value})}/>
-                <br/>
+               
                 <input type="text" placeholder="customer Last Name" value={createOrder.customerLastName}
                  maxLength={30}
                 onChange={(e) => setCreateOrder({...createOrder,customerLastName : e.target.value})}/>
-                <br/>
+               
                 <PhoneInput defaultCountry="PL" value={createOrder.customerPhoneNumber}  placeholder="Enter Phone Number"
                  maxLength={20}
                 onChange={(e) => setCreateOrder({...createOrder,customerPhoneNumber : e ?? ""})}/>
-                <br/>
+                
                 <input type="email" placeholder="customer email" value={createOrder.customerEmail}
                  maxLength={100}
                 onChange={(e) => setCreateOrder({...createOrder,customerEmail : e.target.value})}/>
-                <br/>
+                
                 <input type="text" placeholder="customer  Pickup Person" value={createOrder.customerPickupPerson}
                  maxLength={30}
                 onChange={(e) => setCreateOrder({...createOrder,customerPickupPerson : e.target.value})}/>
-                <br/>
-                <h1>Device Information</h1>
+                
+                <h1>< Laptop size={15}/>Device Information</h1>
                 {createOrder.devices.map((device : any,index : number) => (
                     <div key={index}>
-                        <h1>Device : {index + 1}</h1>
+                        <h1><Laptop size={15}/>Device : {index + 1}</h1>
 
                 <input type="text" placeholder="device Type" value={device.deviceType} required maxLength={50}
                 onChange={(e) => {
@@ -127,21 +135,21 @@ function CreateOrder () {
                     updateDevices[index] = {...updateDevices[index],deviceType : e.target.value};
                     setCreateOrder({...createOrder,devices : updateDevices});
                 }} />
-                <br/>
+               
                  <input type="text" placeholder="device model" value={device.model}  maxLength={50}
                 onChange={(e) => {
                     const updateDevices = [...createOrder.devices];
                     updateDevices[index] = {...updateDevices[index],model : e.target.value};
                     setCreateOrder({...createOrder,devices : updateDevices});
                 }} />
-                <br/>
+              
                 <input type="text" placeholder="device serialNumber" value={device.serialNumber}  maxLength={50}
                 onChange={(e) => {
                     const updateDevices = [...createOrder.devices];
                     updateDevices[index] = {...updateDevices[index],serialNumber : e.target.value};
                     setCreateOrder({...createOrder,devices : updateDevices});
                 }} />
-                <br/>
+               
                 <input type="text" placeholder="device manufacturer" value={device.manufacturer}  maxLength={50}
                 onChange={(e) => {
                     const updateDevices = [...createOrder.devices];
@@ -149,14 +157,14 @@ function CreateOrder () {
                     setCreateOrder({...createOrder,devices : updateDevices});
                 }} />
   
-                <br/>
+             
                 <input type="number" placeholder="device amount" value={device.amount}  min={1}
                 onChange={(e) => {
                     const updateDevices = [...createOrder.devices];
                     updateDevices[index] = {...updateDevices[index],amount : Number(e.target.value)};
                     setCreateOrder({...createOrder,devices : updateDevices});
                 }} />
-                 <br/>
+                
                 <textarea placeholder="problem description" value={device.problemDescription} required 
                 minLength={20} maxLength={1000}
                 onChange={(e) => {
@@ -164,7 +172,7 @@ function CreateOrder () {
                     updateDevices[index] = {...updateDevices[index],problemDescription : e.target.value};
                     setCreateOrder({...createOrder,devices : updateDevices});
                 }}/>
-                 <br/>
+               
                 <input type="text" placeholder="device condiction" value={device.deviceCondition} required
                 minLength={10} maxLength={150}
                 onChange={(e) => {
@@ -172,24 +180,27 @@ function CreateOrder () {
                     updateDevices[index] = {...updateDevices[index],deviceCondition : e.target.value};
                     setCreateOrder({...createOrder,devices : updateDevices});
                 }} />
-                 <br/>
+               
                 <input type="text" placeholder="device accessories" value={device.accessories}  maxLength={200}
                 onChange={(e) => {
                     const updateDevices = [...createOrder.devices];
                     updateDevices[index] = {...updateDevices[index],accessories : e.target.value};
                     setCreateOrder({...createOrder,devices : updateDevices});
                 }} />
-                    </div>
-                ))}
             </div>
+                ))}
+           
             <button className="btn btn-success" type="submit">Create Order</button>
+            
             <button type="button" onClick={addDevice}> + Add another device</button>
                 <button type="button"onClick={() => removeDevice(createOrder.devices.length - 1)}
               disabled={createOrder.devices.length === 1} >   - Remove last device </button>
-       
           </form>
-        </div>
-    )    
+          </div>
+          </div>
+        
+        
+    );
 }
 
 export default CreateOrder;

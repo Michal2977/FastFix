@@ -1,6 +1,8 @@
 import React, { useRef, useState } from "react";
 import { API_URL } from "../../config";
 import { useNavigate } from "react-router-dom";
+import "../styles/Create-employee..css";
+import { UserPlus } from "lucide-react";
 
 
 function CreateEmplyee(){
@@ -86,24 +88,32 @@ function CreateEmplyee(){
 
     return(
         <div>
-            {successMessage && (
-                <h1>{successMessage}</h1>
-            )}
-             {failedMessage && (
-                <h1>{failedMessage}</h1>
-            )}
-            <form onSubmit={createEmployee}>
-               
+        <div className="information-success">
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
+          </div>
+          <div className="information-failed">
+        {failedMessage && (
+            <h1>{failedMessage}</h1>
+        )}
+        </div>
+          <div className="create-empl">
+          <form onSubmit={createEmployee}>
+           <h1><UserPlus size={15}/>Add new employee</h1> 
+
           <input type="text" placeholder="first name" value={newEmployee.firstName} required minLength={2} maxLength={50}
           onChange={(e) => setNewEmployee({...newEmployee,firstName : e.target.value})}/>
-          <br/>
+     
           <input type="text" placeholder="last name" value={newEmployee.lastName} required  minLength={2} maxLength={50}
            onChange={(e) => setNewEmployee({...newEmployee,lastName : e.target.value})}/>
-          <br/>
+         
+          <input type="email" placeholder="email" value={newEmployee.email} required maxLength={254}
+          onChange={(e) => setNewEmployee({...newEmployee,email : e.target.value})}/>
 
-           <div className="form-field">
-            <label htmlFor="exampleFormControlSelect2" className="form-label">Example select</label>
-            <select className="form-control" id="exampleFormControlSelect2" value={newEmployee.role} 
+          <input type="password" placeholder="password" value={newEmployee.password} required minLength={8} maxLength={72}
+          onChange={(e) => setNewEmployee({...newEmployee,password : e.target.value})}/>
+            <select  value={newEmployee.role} 
             onChange={(e) => setNewEmployee({...newEmployee,role : e.target.value})} required>
                 <option value="" disabled>Select Role</option>
                 <option value="ADMIN">ADMIN</option>
@@ -111,25 +121,26 @@ function CreateEmplyee(){
                 <option value="TECHNICIAN">TECHNICIAN</option>
                 <option value="RECEPTIONIST">RECEPTIONIST</option>
             </select>
-             </div>
-          <br/>
 
-          <input type="email" placeholder="email" value={newEmployee.email} required maxLength={254}
-          onChange={(e) => setNewEmployee({...newEmployee,email : e.target.value})}/>
-          <br/>
-          <input type="password" placeholder="password" value={newEmployee.password} required minLength={8} maxLength={72}
-          onChange={(e) => setNewEmployee({...newEmployee,password : e.target.value})}/>
-
-          <br/>
-           <input type="file"  accept="image/jpeg,image/png,image/webp" onChange={(e : React.ChangeEvent<HTMLInputElement>) => {
+<label className="file-upload">
+    <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
             setFile(e.target.files?.[0] ?? null);
-           }}   ref={fileInputRef}/>
+        }}
+        ref={fileInputRef}
+    />
+    <span>Choose file</span>
+    <p>{file ? file.name : "Nie wybrano pliku"}</p>
+</label>
            {file && (
-            <img src={URL.createObjectURL(file)} alt="no Image" width={"200px"} height={"200px"}/>
+            <img src={URL.createObjectURL(file)} alt="no Image" />
            )}
-          <br/>
-          <button type="submit" className="btn btn-success">Create</button>
+       
+          <button type="submit">Create</button>
           </form>
+          </div>
         </div>
     );
 }

@@ -149,6 +149,7 @@ function AcceptedOrders() {
     }
     return(
       <div>
+        
         <div className="information-success">
         {successMessage && (
             <h1>{successMessage}</h1>

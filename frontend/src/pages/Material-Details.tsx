@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { API_URL } from "../../config";
 import { useNavigate, useParams } from "react-router-dom";
+import "../styles/Material-Details.css";
 
 
 function MaterialDetails(){
@@ -128,49 +129,56 @@ function MaterialDetails(){
 
     return(
         <div>
-            {failedMessage && (
-                <>
-                <h1>{failedMessage}</h1>
-                <button onClick={() => navigate("/dashboard/all-materials")}> Return to materials list </button>
-                </>
-         
-            )}
-            {successMessage && (
-                <h1>{successMessage}</h1>
-            )}
-            {loading ? <p>Loading...</p> : material ? (
-               <>
+        <div className="information-failed">
+        {failedMessage && (
+            <h1>{failedMessage}</h1>
+        )}
+        <div className="dash-unable">
+        {failedMessage && (
+        <button onClick={() => navigate("/dashboard/all-materials")}> Return to Employee list </button>
+        )}
+        </div> 
+        </div>
+
+         <div className="information-success">
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
+        </div>
+
+            {loading ? <p className="dash-loading">Loading...</p> : material ? (
+               <div className="material-details">
                <img src= {material.picture ? `data:${material.pictureContentType};base64,${material.picture}` : "/no_image.png"}
-               width={"200px"} height={"200px"} alt="no Image"/>
-           
-              <h1>{material?.description}</h1>
-                <h1>{material?.name}</h1>
-                 <h1> ile ilosc : {material?.amount}{material?.materialUnit}</h1>
-              <h1> ile paczka ma  {material?.packageSize} {material?.packageUnit}</h1>
-                <h1>cena  {material?.price} {material?.currency}</h1>
-               <h1>gramarra łączna {material?.amount * material?.packageSize} {material?.packageUnit}</h1>
-               <h1>added by {material?.userEmail}</h1>
+               alt="no Image"/>
+        
+              <h2>{material?.description}</h2>
+                <p>{material?.name}</p>
+               <p>Amount: {material?.amount} {material?.materialUnit}</p>
+              <p> Pacage:  {material?.packageSize} {material?.packageUnit}</p>
+                <p>Price: <span>{material?.price} {material?.currency}</span></p>
+               <p>Total Weight: <span>{material?.amount * material?.packageSize} {material?.packageUnit}</span></p>
+               <p>Added by {material?.userEmail}</p>
                {user && (admin || manager) && (
                 <>
                 {material?.deleted === false && (
                     <form onSubmit={softDeleteMaterial}>
-                        <button type="submit" className="btn btn-danger">Delete Material</button>
+                        <button type="submit" className="delete-material">Delete Material</button>
                     </form>
                 )}
                 {material?.deleted === true && (
                     <form onSubmit={recoverSoftDeletedMaterial}>
-                        <button type="submit" className="btn btn-success">Recover Material</button>
+                        <button type="submit" className="recover-material">Recover Material</button>
                     </form>
                 )}
                 </>
                )}
 
-               </>
+               </div>
             ) : (
-                <>
+                <div className="dash-unable">
         <p>Unable to load this Page</p>
         <button onClick={() => window.location.reload()}>Refresh Page</button>
-                </>
+                </div>
             )}
         </div>
     )

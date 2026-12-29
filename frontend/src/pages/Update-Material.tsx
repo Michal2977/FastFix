@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../config";
+import "../styles/Material-Update.css";
+import { Package } from "lucide-react";
 
 
 
@@ -100,34 +102,44 @@ function UpdateMaterial(){
 
     return(
         <div>
-            {failedMessage && (
-             <>
-             <h1>{failedMessage}</h1>
-            <button onClick={() => navigate("/dashboard/all-materials")}> Return to materials list </button>
-             </>   
-            )}
-            {failText && (
-                <h1>{failText}</h1>
-            )}
-            {successMessage && (
-                <h1>{successMessage}</h1>
-            )}
-         {loading ? <p>Loading...</p> : material ? (
-            <div key={material.id}>
-                <form onSubmit={updateMaterial}>
-                <input type="text" placeholder="material name" value={material?.name} required
-               onChange={(e) => setMaterial({...material,name : e.target.value})}/>
-               <br/>
-               <input type="text" placeholder="description" value={material?.description}
-               onChange={(e) => setMaterial({...material,description : e.target.value})}/>
-               <br/>
+
+        <div className="information-failed">
+        {failText && (
+            <h1>{failText}</h1>
+        )}
+        </div>
+
+        <div className="dash-unable">
+        {failedMessage && (
+        <button onClick={() => navigate("/dashboard/all-employees")}> Return to Employee list </button>
+        )}
+        </div>  
+
+         <div className="information-success">
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
+        </div>
+
+         {loading ? <p className="dash-loading">Loading...</p> : material ? (
+            <div key={material.id} className="update-material">
+              
+            <form onSubmit={updateMaterial}>
+            <h1><Package size={15}/>Material Update</h1>  
+
+            <input type="text" placeholder="material name" value={material?.name} required
+             onChange={(e) => setMaterial({...material,name : e.target.value})}/>
+             
+            <input type="text" placeholder="description" value={material?.description}
+            onChange={(e) => setMaterial({...material,description : e.target.value})}/>
+           
             <input type="number" placeholder="amount of material" value={material?.amount} min={1} required
             onChange={(e) => setMaterial({...material,amount : e.target.value})}/>
-            <br/>
+        
             <input type="number" placeholder="pacage Size " value={material.packageSize} min={0.01} required step={"0.01"}
             onChange={(e) => setMaterial({...material,packageSize : e.target.value})}/>
-            <br/>
-            <select className="form-control" value={material?.packageUnit} required
+           
+            <select  value={material?.packageUnit} required
             onChange={(e) => setMaterial({...material,packageUnit : e.target.value})} >
             <option value="" disabled>Choose Unit</option>
             <option value="PIECE">PIECE</option>
@@ -137,11 +149,11 @@ function UpdateMaterial(){
             <option value="LITER">LITER</option>
             <option value="METER">METER</option>
             </select>
-            <br/>
+       
             <input type="text" placeholder="Matrial Price" value={material.price} min={0.01} step={"0.01"} required
             onChange={(e) => setMaterial({...material,price : e.target.value})}/>
-            <br/>
-            <select className="form-control" value={material?.currency} required
+          
+            <select  value={material?.currency} required
             onChange={(e) => setMaterial({...material,currency : e.target.value})} >
             <option value="" disabled>Choose Currency</option>
             <option value="PLN">PLN</option>
@@ -155,26 +167,34 @@ function UpdateMaterial(){
             <option value="AUD">AUD</option>
             <option value="SEK">SEK</option>
             </select>
-            <br/>
-               <img src= {material.picture ? `data:${material.pictureContentType};base64,${material.picture}` : "/no_image.png"}
-               width={"200px"} height={"200px"} alt="no Image"/>
-            <br/>
-            <input type="file" accept="image/jpeg,image/png,image/webp" 
-            onChange={(e : React.ChangeEvent<HTMLInputElement>) => {setFile(e.target.files?.[0] ?? null)}}
-            ref={fileInputRef} />
-            <br/>
+        
+            <img src= {material.picture ? `data:${material.pictureContentType};base64,${material.picture}` : "/no_image.png"}
+            alt="no Image"/>
+        
+<label className="file-upload">
+    <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+            setFile(e.target.files?.[0] ?? null);
+        }}
+        ref={fileInputRef}
+    />
+    <span>Choose file</span>
+    <p>{file ? file.name : "Nie wybrano pliku"}</p>
+</label>
+          
             {file && (
-                <img src={URL.createObjectURL(file)} alt="no Image Selected" width={"200px"} height={"200px"}/>
+                <img src={URL.createObjectURL(file)} alt="no Image Selected" />
             )}
-
-               <button type="submit" className="btn btn-success">Update Material</button>
-                </form>
+            <button type="submit" >Update Material</button>
+            </form>
             </div>
          ) : (
-            <>
+            <div className="dash-unable">
         <p>Unable to load this Page</p>
         <button onClick={() => window.location.reload()}>Refresh Page</button>
-            </>
+            </div>
          )}
         </div>
     )

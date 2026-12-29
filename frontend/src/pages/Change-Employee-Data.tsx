@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../config";
-import { Type } from "lucide-react";
+import { UserRound } from "lucide-react";
+
 
 
 
@@ -96,47 +97,64 @@ function ChangeEmployeeData(){
     },[navigate]);
      return(
         <div>
-        {failedText && (
-            <>
-            <h1>{failedText}</h1>
-            </>
+
+        <div className="information-success">
+        {successMessage && (
+            <h1>{successMessage}</h1>
         )}
+          </div>
+          <div className="information-failed">
+        {failedText && (
+            <h1>{failedText}</h1>
+        )}
+        </div>
+        <div className="dash-unable">
         {failedMessage && (
         <button onClick={() => navigate("/dashboard/all-employees")}> Return to Employee list </button>
         )}
-        {successMessage && (
-            <h1>{successMessage}</h1>
-        )};
-       {loading ? <p>Loading...</p> : employee ? (
-          <>
+        </div>   
+
+
+       {loading ? <p className="dash-loading">Loading...</p> : employee ? (
+          <div className="account">
           <form onSubmit={changeData}>
+        <h1><UserRound size={15}/>Employee Account</h1>
           <input type="text" placeholder="First Name" value={employee?.firstName} required minLength={2} maxLength={50}
           onChange={(e) => setEmployee({...employee,firstName : e.target.value})}/>
-          <br/>
+        
           <input type="text" placeholder="Last Name" value={employee?.lastName}  required minLength={2} maxLength={50}
            onChange={(e) => setEmployee({...employee, lastName : e.target.value})}/>
-           <br/>
+          
            <input type="email" placeholder="email" value={employee?.email} required maxLength={254}
            onChange={(e) => setEmployee({...employee,email : e.target.value})}/>
-          <br/>
+        
           <input type="password" placeholder="password" value={employee?.password}  minLength={8} maxLength={72}
           onChange={(e) => setEmployee({...employee,password : e.target.value})}/>
-          <br/>
+         
           <img src = {employee?.picture ? `data:${employee.pictureContentType};base64,${employee?.picture}` : 
         "/no_image.png"} width={"200px"} height={"200px"}/>
-         <br/>
-        <input type="file" accept="image/jpeg,image/png,image/webp"
-        onChange={(e : React.ChangeEvent<HTMLInputElement>) => {setFile(e.target.files?.[0] ?? null)}} ref={fileInputRef}/>
+         
+<label className="file-upload">
+    <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+            setFile(e.target.files?.[0] ?? null);
+        }}
+        ref={fileInputRef}
+    />
+    <span>Choose file</span>
+    <p>{file ? file.name : "Nie wybrano pliku"}</p>
+</label>
         {file && (
-            <img src= {URL.createObjectURL(file)} alt="No Image Selected" width={"200px"} height={"200px"}/>
+            <img src= {URL.createObjectURL(file)} alt="No Image Selected" />
         )}
 
-        <button type="submit" className="btn btn-success">Update</button>
-        
+        <button type="submit" >Update</button>
           </form>
-          </>
+          </div>
        ) : (
-        <div>
+        <div className="dash-unable">
         <p>Unable to load this Page</p>
         <button onClick={() => window.location.reload()}>Refresh Page</button>
         </div>

@@ -72,7 +72,8 @@ function AppContent() {
      const manager = user?.roleDto?.some((role : {role : String}) => role.role === "MANAGER");
      const receptionist = user?.roleDto?.some((role : {role : String}) => role.role === "RECEPTIONIST");
      const technican = user?.roleDto?.some((role :{role : String}) => role.role ===  "TECHNICIAN");
-  useEffect(() => {
+  
+     useEffect(() => {
       const fetchCouners = async() => {
         if(!admin && !manager) return;
         const [allAdminsResponse,allReceptionistResponse,allManagersResponse,allTchnicianResponse
@@ -138,6 +139,10 @@ function AppContent() {
              const response = await fetch(`${API_URL}/api/auth/account-information`,{
                  credentials : "include"
              });
+
+             if(!response.ok){
+                return;
+             }
              if(response.status === 401 || response.status === 403){
               navigate("/login");
               return;

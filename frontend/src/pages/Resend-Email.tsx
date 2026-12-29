@@ -2,6 +2,8 @@ import type React from "react"
 import { API_URL } from "../../config";
 import { useState } from "react";
 import {Turnstile,  useTurnstile } from "react-turnstile";
+import { LockKeyhole } from "lucide-react";
+import "../styles/Resend-Email.css";
 
 
 
@@ -82,21 +84,30 @@ function ResendEmail(){
 
     return(
         <div>
-            {successMessage && (
-                <h1>{successMessage}</h1>
-            )}
-              {failedMessage && (
-                <h1>{failedMessage}</h1>
-            )}
-
+        <div className="information-success">
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
+          </div>
+          <div className="information-failed">
+        {failedMessage && (
+            <h1>{failedMessage}</h1>
+        )}
+        </div>
+            <div className="forgot-container">
             <form onSubmit={resendEmail}>
-                
+            <div className="resend-header">
+            <LockKeyhole size={32} />
+            <h1>Resend Verification</h1>
+            <p>Enter your email address to receive a new verification link.</p>
+            </div>
                 <input type="email" placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} required/>
-                <button type="submit" className="btn btn-success">Send</button>
+                <button type="submit">Send</button>
                 <Turnstile sitekey="0x4AAAAAADsdFGr1bVY65jeD" onSuccess={(token) => 
                     {setTurnstileToken(token);setFailedMessage("");}}/>
            
             </form>
+            </div>
 
         </div>
     )

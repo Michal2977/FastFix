@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { API_URL } from "../../config";
 import { useNavigate } from "react-router-dom";
+import "../styles/Account-Information.css";
+import { UserRound } from "lucide-react";
 
 
 
@@ -97,53 +99,64 @@ function AccountInfomation(){
     }
    }
    return(
-    <>
-    {loading ? <p>Loading........</p> : user ? (
+    
         <div>
-            {coorectMessage && (
-                <h1>{coorectMessage}</h1>
-            )}
-             {inCorrectMessage && (
-                <h1>{inCorrectMessage}</h1>
-            )}
+        <div className="information-success">
+        {coorectMessage && (
+            <h1>{coorectMessage}</h1>
+        )}
+          </div>
+          <div className="information-failed">
+        {inCorrectMessage && (
+            <h1>{inCorrectMessage}</h1>
+        )}
+        </div>
+
+            {loading ? <p className="dash-loading">Loading........</p> : user ? (
+            <div className="account">
             <form onSubmit={updateUserAccountData} autoComplete="off">
+                <h1><UserRound size={15}/>My Account</h1>
                 <input type="text" placeholder="firstName" value={user?.firstName}
                 onChange={(e) => setUser({...user,firstName : e.target.value})}/>
-                <br/>
+                
                 <input type="text" placeholder="lastName" value={user?.lastName}
                 onChange={(e) => setUser({...user,lastName : e.target.value})}/>
-               <br/>
+               
                 <input type="email" placeholder="email"  autoComplete="off" value={user?.email}
                 onChange={(e) => setUser({...user,email : e.target.value})}/>
-                <br/>
+                
                 <input type="password"  placeholder="password"  autoComplete="new-password" value={newPassword}
                  onChange={(e) => setNewPassowrd(e.target.value)}/>
-                 <br/>
-                
+                 
                  <img src= {user.picture ? `data:${user.pictureContentType};base64,${user.picture}` : "/no_image.png"}
-                 width={"200px"} height={"200px"} alt="no Image"/>
-             
-              
+                  alt="no Image"/>
                
-                <br/>
-                <input type="file" accept="image/jpeg,image/png,image/webp" 
-                onChange={(e : React.ChangeEvent<HTMLInputElement>) => {setFile(e.target.files?.[0] ?? null)}} ref={fileInputRef}/>
-                <br/>
+<label className="file-upload">
+    <input
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+            setFile(e.target.files?.[0] ?? null);
+        }}
+        ref={fileInputRef}
+    />
+    <span>Choose file</span>
+    <p>{file ? file.name : "Nie wybrano pliku"}</p>
+</label>
                 {file && (
-                    <img src={URL.createObjectURL(file)} alt="no Image" width={"200px"} height={"200px"}/>
+                    <img src={URL.createObjectURL(file)} alt="no Image" />
                 )}
-                <br/>
                 <button type="submit" className="btn btn-success" >Update</button>
-            </form>
-        </div>
+        </form>
+        </div> 
     ) : (
-        <>
+        <div className="dash-unable">
         <p>Unable to load account information.</p>
         <button onClick={() => window.location.reload()}>Refresh Page</button>
-        </>
+        </div>
     )}
-    </>
-   )
+    </div>
+   );
 
 }
  

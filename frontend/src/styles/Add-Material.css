@@ -1,0 +1,280 @@
+.add-container {
+    width: 100%;
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 22px;
+    background: #172438;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.add-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.add-container h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #E2E8F0;
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #334155;
+}
+
+.add-container h1 svg {
+    width: 22px;
+    height: 22px;
+    color: #3B82F6;
+    flex-shrink: 0;
+}
+
+.add-container input,
+.add-container textarea,
+.add-container select {
+    width: 100%;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    background: #0B1120;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.add-container input,
+.add-container select {
+    min-height: 44px;
+}
+
+.add-container input:focus,
+.add-container textarea:focus,
+.add-container select:focus {
+    border-color: #3B82F6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+}
+
+.add-container input::placeholder,
+.add-container textarea::placeholder {
+    color: #64748B;
+}
+
+.add-container textarea {
+    min-height: 95px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.add-container select {
+    cursor: pointer;
+}
+
+.add-container select option {
+    background: #172438;
+    color: #E2E8F0;
+}
+
+.add-container input[type="file"] {
+    padding: 8px;
+    cursor: pointer;
+}
+
+.add-container input[type="file"]::file-selector-button {
+    background: #263449;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    padding: 9px 13px;
+    border-radius: 5px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.add-container input[type="file"]::file-selector-button:hover {
+    background: #334155;
+}
+
+.add-container img {
+    display: block;
+    width: 100%;
+    max-height: 160px;
+    object-fit: contain;
+    background: #0B1120;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    padding: 6px;
+    box-sizing: border-box;
+}
+
+.add-container button {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 2px;
+    padding: 12px;
+    background: #2563EB;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s, transform 0.2s;
+}
+
+.add-container button:hover {
+    background: #1D4ED8;
+}
+
+.add-container button:active {
+    transform: scale(0.98);
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+
+    .add-container {
+        width: calc(100% - clamp(20px, 6vw, 36px));
+        max-width: 600px;
+        margin: clamp(12px, 3vw, 20px) auto;
+        padding: clamp(14px, 4vw, 22px);
+    }
+
+    .add-container form {
+        gap: clamp(9px, 2.5vw, 12px);
+    }
+
+    .add-container h1 {
+        font-size: clamp(19px, 5vw, 24px);
+        gap: clamp(7px, 2vw, 10px);
+        padding-bottom: clamp(10px, 3vw, 14px);
+    }
+
+    .add-container h1 svg {
+        width: clamp(19px, 5vw, 22px);
+        height: clamp(19px, 5vw, 22px);
+    }
+
+    .add-container input,
+    .add-container textarea,
+    .add-container select {
+        font-size: clamp(13px, 3.5vw, 14px);
+        padding: clamp(10px, 3vw, 12px);
+    }
+
+    .add-container input,
+    .add-container select {
+        min-height: clamp(40px, 11vw, 44px);
+    }
+
+    .add-container textarea {
+        min-height: clamp(80px, 24vw, 95px);
+    }
+
+    .add-container input[type="file"] {
+        padding: clamp(6px, 2vw, 8px);
+    }
+
+    .add-container img {
+        max-height: 25dvh;
+    }
+
+    .add-container button {
+        min-height: clamp(42px, 12vw, 46px);
+        font-size: clamp(14px, 3.8vw, 15px);
+    }
+}
+@media (max-width: 900px) and (orientation: landscape) {
+
+    .add-container {
+        width: clamp(400px, 75vw, 600px);
+        margin: 12px auto;
+        padding: clamp(12px, 2vw, 20px);
+    }
+
+    .add-container form {
+        gap: clamp(8px, 1.5vw, 12px);
+    }
+
+    .add-container h1 {
+        font-size: clamp(18px, 2.5vw, 23px);
+        padding-bottom: clamp(8px, 1.5vw, 12px);
+        margin-bottom: 4px;
+    }
+
+    .add-container h1 svg {
+        width: clamp(18px, 2.5vw, 22px);
+        height: clamp(18px, 2.5vw, 22px);
+    }
+
+    .add-container input,
+    .add-container textarea,
+    .add-container select {
+        font-size: clamp(12px, 1.8vw, 14px);
+        padding: clamp(7px, 1.2vw, 11px);
+    }
+
+    .add-container input,
+    .add-container select {
+        min-height: clamp(34px, 6vh, 42px);
+    }
+
+    .add-container textarea {
+        min-height: clamp(60px, 12vh, 85px);
+    }
+
+    .add-container img {
+        max-height: 18vh;
+    }
+
+    .add-container button {
+        min-height: clamp(36px, 7vh, 44px);
+        font-size: clamp(13px, 1.8vw, 15px);
+    }
+}
+@media (min-width: 901px) {
+
+.add-container {
+    width: calc(100% - 40px);
+    max-width: 850px;
+    padding: 28px;
+    position: fixed;
+    top: 50%;
+    left: calc(10px + clamp(200px, 20vw, 350px) + (100vw - 10px - clamp(200px, 20vw, 350px)) / 2);
+    transform: translate(-50%, -50%);
+    margin: 0;
+}
+    .add-container form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .add-container h1,
+    .add-container textarea,
+    .add-container input[type="file"],
+    .add-container img,
+    .add-container button {
+        grid-column: 1 / -1;
+    }
+
+    .add-container form > input:nth-of-type(1),
+    .add-container form > input:nth-of-type(3),
+    .add-container form > input:nth-of-type(4),
+    .add-container form > select:nth-of-type(1) {
+        grid-column: auto;
+    }
+
+    .add-container textarea {
+        min-height: 100px;
+    }
+
+    .add-container img {
+        max-height: 180px;
+    }
+}

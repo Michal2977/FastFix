@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { API_URL } from "../../config";
 import { useNavigate, useParams } from "react-router-dom";
+import "../styles/Conversation.css";
+import { MessageSquare } from "lucide-react";
 
 
 function Conversation(){
@@ -103,46 +105,57 @@ function Conversation(){
   }
     return(
       <div>
-        {loading ? <p>Loading...</p> : conversation ? (
-            <>
-                  {conversation.length === 0 ? (
-                        <h1>Start Conversation : {recipient?.firstName} {recipient?.lastName}</h1>
-                    ) : (
-                      <>
-                {conversation?.map((communications : any) => (
-                <div key={communications?.id}>
-                    {communications?.sender?.id === sender?.id  ? (
-                      <>
-                     <span>{communications?.sender?.firstName}</span>
-                     <span>{communications?.sender?.lastName}</span>
-                     <span>{communications?.message}</span>
-                      </>
-                    ) :  (
-                        <>
-                       <span>{communications?.sender?.firstName}</span>
-                       <span>{communications?.sender?.lastName}</span>
-                       <span>{communications?.message}</span>
-                        </>
-                    )}
- 
-                </div>
-                    ))}
-                      </>
-                    )}
-         <form onSubmit={sendMessage}>
-        <input placeholder="send message" type="text" minLength={1} maxLength={1000} required
-         value={message ?? ""} onChange={(e) => setMessage(e.target.value)}/>
-      <button type="submit" className="btn btn-success">Send</button>
-    </form>
-
-            </>
+        {loading ? <p className="dash-loading">Loading...</p> : conversation ? (
+<div className="chat-container">
+ <h1><MessageSquare size={15}/>Conversation</h1>
+    <div className="chat-messages">
+        {conversation.length === 0 ? (
+            <h1 className="conv-empty">
+                Start Conversation : {recipient?.firstName} {recipient?.lastName}
+            </h1>
         ) : (
             <>
+           
+                {conversation?.map((communications: any) => (
+                    <div
+                        key={communications?.id}
+                        className={communications?.sender?.id === sender?.id
+                            ? "message message-sent"
+                            : "message message-received"}
+                    >
+                        <span className="message-sender">
+                            {communications?.sender?.firstName} {communications?.sender?.lastName}
+                             <span>{new Date(communications?.createAt).toLocaleString("pl-PL")}</span>
+                        </span>
+
+                        <p>{communications?.message}</p>
+                    </div>
+                ))}
+            </>
+        )}
+    </div>
+
+    <form className="chat-form" onSubmit={sendMessage}>
+        <input
+            placeholder="Write a message..."
+            type="text"
+            minLength={1}
+            maxLength={1000}
+            required
+            value={message ?? ""}
+            onChange={(e) => setMessage(e.target.value)}
+        />
+        <button type="submit">Send</button>
+    </form>
+
+</div>
+        ) : (
+            <div className="dash-unable">
                 <p>Unable to Load conversation information</p>
                 <button onClick={() => window.location.reload()}>
                     Refresh Page
                 </button>
-            </>
+            </div>
         )} 
       </div>
         

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { API_URL } from "../../config";
+import "../styles/Order-Details.css";
+import { ClipboardList } from "lucide-react";
 
 
 function OrderDetails(){
@@ -91,73 +93,115 @@ function OrderDetails(){
     };
     return (
         <div>
-            {notFoundMessage && (
-                <>
-                 <h1>{notFoundMessage}</h1>
-                <button onClick={() => navigate("/dashboard")}> Return to dashboard </button>
-                </>
-            )}
-            {successMessage && (
-                <h1>{successMessage}</h1>
-            )};
-            {failedMessage && (
-            <h1>{failedMessage}</h1>
-            )};
-        
-         {loading ? <p>Loading...</p> : order ? (
-            <>
-            <label>Order</label>
-            <p>Order ID: {order.id}</p>
-            <p>Created at: {new Date(order.createAt).toLocaleString("pl-PL")}</p>
-            <p>Status: {order.deviceStatus}</p>
-           
 
-            <label>Client</label>
-            <h1>Customer: {order?.customerDto?.customerFirstName} {order?.customerDto?.customerLastName}</h1>
-            <h1>Phone: {order.customerDto?.customerPhoneNumber}</h1>
-            <h1>Email: {order.customerDto?.customerEmail}</h1>
-            <h1>Pickup person: {order.customerDto?.customerPickupPerson}</h1>
+    <div className="information-failed">
+        {notFoundMessage && (
+            <h1>{notFoundMessage}</h1>
+        )}
+        </div>
+        <div className="dash-unable">
+        {notFoundMessage && (
+        <button onClick={() => navigate("/dashboard")}> Return to dashboard </button>
+        )}
+        </div> 
+         <div className="information-success">
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
+        </div>
+    <div className="information-failed">
+        {failedMessage && (
+            <h1>{failedMessage}</h1>
+        )}
+        </div>
+        
+         {loading ? <p className="dash-loading">Loading...</p> : order ? (
+<>
+    <div className="order-details">
+    <h1><ClipboardList size={15}/>Order Details</h1>
+        
+        <section className="order-section">
+            <h2>Order Information</h2>
+
+            <p>Order ID: <span>{order.id}</span></p>
+            <p>Created at: <span>{new Date(order.createAt).toLocaleString("pl-PL")}</span></p>
+            <p>Status: <span>{order.deviceStatus}</span></p>
+
             {order.deviceStatus === "COMPLETED" && (
-           <button type="submit" className="btn btn-danger" onClick={() => closeOrder(order.id)}>Close Order</button>
+                <button
+                    type="button"
+                    className="close-order"
+                    onClick={() => closeOrder(order.id)}
+                >
+                    Close Order
+                </button>
             )}
+        </section>
+
+       
+        <section className="order-section">
+            <h2>Client Information</h2>
+
+            <p>Customer: <span>{order?.customerDto?.customerFirstName} {order?.customerDto?.customerLastName}</span></p>
+            <p>Phone: <span>{order.customerDto?.customerPhoneNumber}</span></p>
+            <p>Email: <span>{order.customerDto?.customerEmail}</span></p>
+            <p>Pickup person: <span>{order.customerDto?.customerPickupPerson}</span></p>
+        </section>
+
         
-        
-            {order?.invoiceDto?.map((invoice : any) => (
-                <div key={invoice.id}>
-                    <button onClick={() => openCv(invoice.invoicePdf)}>
-    Open Invoice
-</button>
-                    
-                    <p>ukocznone przez : {invoice?.completedByFirstName}</p>
-                    <p>ukocznone przez : {invoice?.completedByLastName}</p>
-                    <p >{invoice?.customerFirstName}</p>
-                    <p >{invoice?.customerLastName}</p>
-                    <h1>Net : {invoice?.summaryPriceNet}</h1>
-                     <h1>Gross : {invoice?.summaryPriceGross}</h1>
+        <section className="order-section">
+            <h2>Invoices</h2>
+
+            {order?.invoiceDto?.map((invoice: any) => (
+                <div className="invoice-card" key={invoice.id}>
+
+                    <button
+                        type="button"
+                        onClick={() => openCv(invoice.invoicePdf)}
+                    >
+                        Open Invoice
+                    </button>
+
+                    <p>Completed by: <span>{invoice?.completedByFirstName} {invoice?.completedByLastName}</span></p>
+
+                    <p>Customer: <span>{invoice?.customerFirstName} {invoice?.customerLastName}</span></p>
+
+                    <p>Net: <span>{invoice?.summaryPriceNet}</span></p>
+                    <p>Gross: <span>{invoice?.summaryPriceGross}</span></p>
+
                 </div>
             ))}
-            <label>Devices:</label>
-            {order.deviceDto.map((device : any) => (
-              <div key={device.id}>
-                    <h1>Device ID: {device.id}</h1>
-                    <h1>Type: {device.deviceType}</h1>
-                    <h1>Manufacturer: {device.manufacturer}</h1>
-                    <h1>Model: {device.model}</h1>
-                    <h1>Serial number: {device.serialNumber}</h1>
-                    <h1>Amount: {device.amount}</h1>
-                    <h1>Problem description: {device.problemDescription}</h1>
-                    <h1>Device condition: {device.deviceCondition}</h1>
-                    <h1>Accessories: {device.accessories}</h1>
-                   
-                  
-              </div>
+        </section>
+
+      
+        <section className="order-section">
+            <h2>Devices</h2>
+
+            {order.deviceDto.map((device: any) => (
+                <div className="device-card" key={device.id}>
+
+                    <h3>Device #{device.id}</h3>
+
+                    <p>Type: <span>{device.deviceType}</span></p>
+                    <p>Manufacturer: <span>{device.manufacturer}</span></p>
+                    <p>Model: <span>{device.model}</span></p>
+                    <p>Serial number: <span>{device.serialNumber}</span></p>
+                    <p>Amount: <span>{device.amount}</span></p>
+                    <p>Problem description: <span>{device.problemDescription}</span></p>
+                    <p>Device condition: <span>{device.deviceCondition}</span></p>
+                    <p>Accessories: <span>{device.accessories}</span></p>
+
+                </div>
             ))}
-            </>
+        </section>
+
+    </div>
+</>
          ) : (
-            <>
+            <div className="dash-unable">
         <p>Unable to load this Page</p>
         <button onClick={() => window.location.reload()}>Refresh Page</button>
-            </>
+            </div>
          )}
         </div>
     )

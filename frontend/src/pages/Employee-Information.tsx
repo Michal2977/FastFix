@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { API_URL } from "../../config";
+import { UserRound } from "lucide-react";
+import "../styles/Employee-Information.css";
 
 
 function EmployeeInformation(){
@@ -138,83 +140,69 @@ function EmployeeInformation(){
 
     return(
         <div>
-         {failedText && (
-           <div>
-        <h1>{failedText}</h1>
-         <button onClick={() => navigate("/dashboard/all-employees")}> Return to Employee list </button>
-           </div>
-         )}   
-         {successMessage && (
-          <h1>{successMessage}</h1>
-         )};
-         {loading ? <p>Loading...</p> : employee ? (
-            <div>
-                    <table className="table">
-  <thead>
-    <tr>
-      <th scope="col">picture</th>
-      <th scope="col">firstName</th>
-      <th scope="col">Last Name</th>
-      <th scope="col">email</th>
-      <th scope="col">device Intake</th>
-      <th scope="col">Terminate Employee</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><img src= {employee?.picture ? `data:${employee.pictureContentType};base64,${employee?.picture}` :
-       "/no_image.png"} width={"200px"} height={"200px"} alt="no Image"/></td>
-      <td>{employee?.firstName}</td>
-      <td>{employee?.lastName}</td>
-      <td>{employee?.email}</td>
-       <td>{employee?.fired === true ?(
-        <>
-           <span>Employee has been terminated</span>
-           <span>{employee?.terminationReason}</span>
-           </>
-       ) : (
-        <span>Account Active</span>
-       )}</td>
-       <td>
-      {user && (admin || manager) && (
 
+        <div className="information-success">
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
+          </div>
+          <div className="information-failed">
+        {failedText && (
+            <h1>{failedText}</h1>
+        )}
+        </div>
+        <div className="dash-unable">
+        {failedText && (
+        <button onClick={() => navigate("/dashboard/all-employees")}> Return to Employee list </button>
+        )}
+        </div>   
+          
+
+         {loading ? <p className="dash-loading">Loading...</p> : employee ? (
+      <div className="employe-inf">
+     <h1><UserRound size={15}/>Employee Information</h1>
+      <img src= {employee?.picture ? `data:${employee.pictureContentType};base64,${employee?.picture}` :
+       "/no_image.png"}  alt="no Image"/>
+<input type="text" value={employee?.firstName ?? ""} readOnly />
+<input type="text" value={employee?.lastName ?? ""} readOnly />
+<input type="email" value={employee?.email ?? ""} readOnly />
+      {employee?.fired === true ?(
+        <div className="account-terminated">
+           <p>Employee has been terminated</p>
+           <textarea  value={employee?.terminationReason ?? ""} readOnly/>
+           </div>
+       ) : (
+        <p className="account-active">Account Active</p>
+       )}
+       
+      {user && (admin || manager) && (
         <> 
         {employee?.fired === false &&  (
          <form onSubmit={terminateEmployee}>
           <textarea placeholder="terminate reason(optional)" value={terminationReason} maxLength={100} 
           onChange={(e) => setTerminationReason(e.target.value)}></textarea>
-          <button type="submit" className="btn btn-danger" >Termiante employee</button>
+          <button type="submit" className="terminate" >Termiante employee</button>
         </form>
         )}
         {employee?.fired === true && (
           <form onSubmit={recoverEmployee}>
-          <button type="submit" className="btn btn-success">Recover Employee</button>
+          <button type="submit" className="recover">Recover Employee</button>
           </form>
         )}
-        </>
-
+       </>
       )}
-      </td>
-      <td>
-        <div >
-           
-  <select className="form-control" defaultValue=""
+  
+  <select  defaultValue=""
    onChange={(e) => navigate(`/dashboard/order-details/${e.target.value}`)}>
          <option value="" disabled>All device Intake</option>
          {employee?.deviceIntakeDto?.map((device : any) => (
         <option key={device?.id}  value={device?.id}>Details : {device?.id}</option>
          ))}
   </select>
-        </div>
-      </td>
-    </tr>
-
-  </tbody>
-</table>    
-                             
+        
             </div>
          ) : (
-            <div>
+            <div className="dash-unable">
         <p>Unable to load this Page</p>
         <button onClick={() => window.location.reload()}>Refresh Page</button>
             </div>

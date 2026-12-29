@@ -1,0 +1,213 @@
+.delivery-de {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 650px;
+    margin: 100px auto;
+    padding: 30px;
+    background-color: #172438;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+
+
+.delivery-de h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin: 10px 0;
+    color: #E2E8F0;
+    font-size: 24px;
+}
+
+.delivery-de h1 svg {
+    width: 27px;
+    height: 27px;
+    color: #3B82F6;
+}
+
+
+
+.delivery-de img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #3B82F6;
+}
+
+
+.delivery-de input {
+    flex: 0 0 100%;
+    width: 100%;
+    padding: 13px 15px;
+    background-color: #0B1120;
+    color: #CBD5E1;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    outline: none;
+    box-sizing: border-box;
+    font-size: 14px;
+    text-align: center;
+    cursor: default;
+}
+
+
+
+.delivery-de input:nth-of-type(n+8):nth-of-type(-n+11) {
+    flex: 1 1 calc(25% - 16px);
+    min-width: 0;
+}
+
+
+
+.delivery-de input:nth-of-type(12),
+.delivery-de input:nth-of-type(13) {
+    flex: 1 1 calc(50% - 16px);
+    min-width: 0;
+}
+
+.delivery-de textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 13px;
+    background-color: #0B1120;
+    color: #CBD5E1;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    outline: none;
+    box-sizing: border-box;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    text-align: center;
+}
+
+
+@media (max-width: 480px) and (orientation: portrait) {
+    .delivery-de {
+        width: calc(100% - 24px);
+        margin: 20px auto;
+        padding: 18px 14px;
+        gap: 12px;
+    }
+
+    .delivery-de h1 {
+        font-size: 20px;
+    }
+
+    .delivery-de h1 svg {
+        width: 23px;
+        height: 23px;
+    }
+
+    .delivery-de img {
+        width: 110px;
+        height: 110px;
+    }
+
+    .delivery-de input {
+        padding: 11px 8px;
+        font-size: 13px;
+    }
+
+    .delivery-de input:nth-of-type(n+8):nth-of-type(-n+11) {
+        flex: 1 1 calc(50% - 12px);
+    }
+
+    .delivery-de input:nth-of-type(12),
+    .delivery-de input:nth-of-type(13) {
+        flex: 1 1 calc(50% - 12px);
+    }
+
+    .delivery-de textarea {
+        min-height: 85px;
+        font-size: 13px;
+    }
+}
+
+
+@media (min-width: 481px) and (max-width: 767px) and (orientation: portrait) {
+    .delivery-de {
+        width: calc(100% - 40px);
+        max-width: 550px;
+        margin: 30px auto;
+        padding: 25px;
+    }
+
+    .delivery-de img {
+        width: 125px;
+        height: 125px;
+    }
+
+    .delivery-de input:nth-of-type(n+8):nth-of-type(-n+11) {
+        flex: 1 1 calc(25% - 12px);
+    }
+}
+
+
+@media (max-height: 480px) and (orientation: landscape) {
+    .delivery-de {
+        width: calc(100% - 30px);
+        max-width: 550px;
+        margin: 10px auto;
+        padding: 15px 20px;
+        gap: 10px;
+    }
+
+    .delivery-de h1 {
+        font-size: 19px;
+        margin: 5px 0;
+    }
+
+    .delivery-de h1 svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .delivery-de img {
+        width: 85px;
+        height: 85px;
+    }
+
+    .delivery-de input {
+        padding: 9px;
+        font-size: 12px;
+    }
+
+    .delivery-de input:nth-of-type(n+8):nth-of-type(-n+11) {
+        flex: 1 1 calc(25% - 10px);
+    }
+
+    .delivery-de textarea {
+        min-height: 65px;
+        padding: 9px;
+    }
+}
+
+
+@media (min-width: 481px) and (max-width: 900px) and (min-height: 481px) and (orientation: landscape) {
+    .delivery-de {
+        width: calc(100% - 40px);
+        max-width: 600px;
+        margin: 15px auto;
+        padding: 20px;
+        gap: 12px;
+    }
+
+    .delivery-de img {
+        width: 105px;
+        height: 105px;
+    }
+
+    .delivery-de input {
+        padding: 11px;
+    }
+}

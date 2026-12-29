@@ -1,6 +1,8 @@
 import React, { useRef, useState, type HtmlHTMLAttributes } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_URL } from "../../config";
+import "../styles/Add-Material.css";
+import { PackagePlus } from "lucide-react";
 
 
 
@@ -80,26 +82,32 @@ function AddMaterial(){
 
     return(
         <div>
-            {successMessage && (
-                <h1>{successMessage}</h1>
-            )}
-            {failedMessage && (
-                <h1>{failedMessage}</h1>
-            )}
+        <div className="information-success">
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
+          </div>
+          <div className="information-failed">
+        {failedMessage && (
+            <h1>{failedMessage}</h1>
+        )}
+        </div>
+            <div className="add-container">
             <form onSubmit={addNewMaterial}>
-         <input type="text" placeholder="name of material" value={material.name} required minLength={2} maxLength={50}
+            <h1><PackagePlus size={15}/>Add new Material</h1>   
+            <input type="text" placeholder="name of material" value={material.name} required minLength={2} maxLength={50}
             onChange={(e) => setMaterial({...material,name : e.target.value})}/>
-            <br/>
-            <textarea placeholder="description(optional)" value={material.description} maxLength={1000}
-            onChange={(e) => setMaterial({...material,description : e.target.value})}/>
-            <br/>
+            
             <input type="number" placeholder="amount of material" value={material.amount} min={1} required
             onChange={(e) => setMaterial({...material,amount : e.target.value})}/>
-            <br/>
+
+            <textarea placeholder="description(optional)" value={material.description} maxLength={1000}
+            onChange={(e) => setMaterial({...material,description : e.target.value})}/>
+           
             <input type="number" placeholder="pacage Size " value={material.packageSize} min={0.01} required step={"0.01"}
             onChange={(e) => setMaterial({...material,packageSize : e.target.value})}/>
-             <br/>
-            <select className="form-control" value={material.packageUnit} required
+            
+            <select  value={material.packageUnit} required
             onChange={(e) => setMaterial({...material,packageUnit : e.target.value})} >
             <option value="" disabled>Choose Unit</option>
             <option value="PIECE">PIECE</option>
@@ -109,11 +117,11 @@ function AddMaterial(){
             <option value="LITER">LITER</option>
             <option value="METER">METER</option>
             </select>
-             <br/>
+            
             <input type="text" placeholder="Matrial Price" value={material.price} min={0.01} step={"0.01"} required
             onChange={(e) => setMaterial({...material,price : e.target.value})}/>
-            <br/>
-            <select className="form-control" value={material.currency} required
+          
+            <select  value={material.currency} required
             onChange={(e) => setMaterial({...material,currency : e.target.value})} >
             <option value="" disabled>Choose Currency</option>
             <option value="PLN">PLN</option>
@@ -130,15 +138,15 @@ function AddMaterial(){
 
             <input type="file" accept="image/jpeg,image/png,image/webp" 
             onChange={(e : React.ChangeEvent<HTMLInputElement>) => {setFile(e.target.files?.[0] ?? null)}} ref={fileInputRef}/>
-            <br/>
+           
             {file && (
-                <img src={URL.createObjectURL(file)} alt="No Image Selected" width={"200px"} height={"200px"}/>
+                <img src={URL.createObjectURL(file)} alt="No Image Selected" />
             )}
-             <button type="submit" className="btn btn-success">Add New Material</button>
+             <button type="submit" >Add New Material</button>
             </form>
           
         </div>
-
+</div>
     )
 }
 

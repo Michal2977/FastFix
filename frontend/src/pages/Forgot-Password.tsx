@@ -2,6 +2,8 @@ import type React from "react";
 import { API_URL } from "../../config";
 import { useState } from "react";
 import { Turnstile, useTurnstile } from "react-turnstile";
+import "../styles/Forgot-Password.css";
+import { LockKeyhole } from "lucide-react";
 
 
 
@@ -78,19 +80,37 @@ function ForgotPassword(){
 
     return(
         <div>
+        <div className="information-success">
+        {successMessage && (
+            <h1>{successMessage}</h1>
+        )}
+          </div>
+          <div className="information-failed">
+        {failedMessage && (
+            <h1>{failedMessage}</h1>
+        )}
+        </div>
+        <div className="forgot-container">
             <form onSubmit={sendEmail}>
-             {successMessage && (
-                <h1>{successMessage}</h1>
-            )}
-              {failedMessage && (
-                <h1>{failedMessage}</h1>
-            )}
-
+        <div className="forgot-header">
+            <LockKeyhole size={32} />
+            <h1>Forgot Password?</h1>
+            <p>Enter your email address to reset your password.</p>
+        </div> 
              <input type="email" placeholder="email" value={email} onChange={(e) => setEmail(e.target.value)} required/>
-             <br/>
-             <button type="submit" className="btn btn-success">Send </button>
-             <Turnstile sitekey="0x4AAAAAADsdFGr1bVY65jeD" onSuccess={(token) => {setTurnstileToken(token);setFailedMessage("");}}/>
+         
+             <button type="submit" >Send </button>
+<div className="turnstile-wrapper">
+    <Turnstile
+        sitekey="0x4AAAAAADsdFGr1bVY65jeD"
+        onSuccess={(token) => {
+            setTurnstileToken(token);
+            setFailedMessage("");
+        }}
+    />
+</div>
             </form>
+            </div>
 
         </div>
     )

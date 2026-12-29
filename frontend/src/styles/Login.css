@@ -1,0 +1,166 @@
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background: radial-gradient(circle at center, #172438 0%, #0B1120 65%);
+}
+
+.login-container h1 {
+    color: #E2E8F0;
+    text-align: center;
+    font-size: 36px;
+    margin: 0 0 20px;
+    letter-spacing: 1px;
+}
+
+.login-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+    max-width: 430px;
+    margin: 0;
+    padding: 40px;
+    box-sizing: border-box;
+    background: linear-gradient(145deg, #1B2A42, #142033);
+    border: 1px solid #334B6B;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.login-container form input {
+    width: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+    background: #0B1120;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #E2E8F0;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-container form input:focus {
+    border-color: #3B82F6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+.login-container form button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.login-container form button:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+}
+
+.login-links {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.login-links a {
+    color: #60A5FA;
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.login-links a:hover {
+    color: #93C5FD;
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .login-container form {
+        padding: 28px 22px;
+    }
+
+    .login-container h1 {
+        font-size: 30px;
+    }
+
+    .login-links {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+@media (max-width: 380px) and (orientation: portrait) {
+    .login-container {
+        padding: 15px;
+    }
+
+    .login-container form {
+        max-width: 100%;
+        padding: 25px 18px;
+        gap: 15px;
+    }
+
+    .login-container h1 {
+        font-size: 28px;
+    }
+
+    .login-links {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+}
+
+/* Duży telefon – pionowo */
+@media (min-width: 381px) and (max-width: 600px) and (orientation: portrait) {
+    .login-container {
+        padding: 20px;
+    }
+
+    .login-container form {
+        max-width: 420px;
+        padding: 35px 28px;
+    }
+
+    .login-container h1 {
+        font-size: 32px;
+    }
+}
+
+/* Telefon – poziomo */
+@media (max-height: 500px) and (orientation: landscape) {
+    .login-container {
+        min-height: 100dvh;
+        padding: 15px;
+        justify-content: flex-start;
+        overflow-y: auto;
+    }
+
+    .login-container form {
+        max-width: 400px;
+        padding: 20px 25px;
+        gap: 12px;
+    }
+
+    .login-container h1 {
+        font-size: 26px;
+        margin-bottom: 12px;
+    }
+
+    .login-container form input {
+        padding: 10px;
+    }
+
+    .login-container form button {
+        padding: 10px;
+    }
+}

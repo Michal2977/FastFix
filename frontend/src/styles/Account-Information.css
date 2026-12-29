@@ -1,0 +1,232 @@
+.account {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 40px 20px;
+    box-sizing: border-box;
+    margin: 50px auto;
+}
+
+.account form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 500px;
+    padding: 35px;
+    background-color: #172438;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+
+
+.account h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 10px;
+    color: #E2E8F0;
+    font-size: 25px;
+}
+
+.account h1 svg {
+    width: 27px;
+    height: 27px;
+    color: #3B82F6;
+}
+
+
+
+.account input {
+    width: 100%;
+    padding: 13px 15px;
+    background-color: #0B1120;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    outline: none;
+    box-sizing: border-box;
+    font-size: 15px;
+    display: flex;
+    text-align: center;
+}
+
+.account input:focus {
+    border-color: #3B82F6;
+}
+
+.account input::placeholder {
+    color: #94A3B8;
+}
+
+
+
+.account img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #3B82F6;
+}
+
+
+
+.file-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 15px;
+    background-color: #0B1120;
+    border: 1px dashed #475569;
+    border-radius: 8px;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+.file-upload input {
+    display: none;
+}
+
+.file-upload span {
+    padding: 9px 20px;
+    background-color: #334155;
+    color: #E2E8F0;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
+}
+
+.file-upload span:hover {
+    background-color: #475569;
+}
+
+.file-upload p {
+    margin: 0;
+    color: #94A3B8;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+
+.account button {
+    width: 100%;
+    padding: 13px;
+    background-color: #2563EB;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.account button:hover {
+    background-color: #1D4ED8;
+}
+
+
+@media (max-width: 480px) and (orientation: portrait) {
+    .account {
+        padding: 20px 12px;
+        margin: 20px auto;
+    }
+
+    .account form {
+        max-width: 100%;
+        padding: 22px 16px;
+        gap: 14px;
+    }
+
+    .account h1 {
+        font-size: 21px;
+    }
+
+    .account h1 svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .account input {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .account img {
+        width: 120px;
+        height: 120px;
+    }
+
+    .account button {
+        padding: 12px;
+    }
+}
+
+
+@media (min-width: 481px) and (max-width: 767px) and (orientation: portrait) {
+    .account {
+        padding: 25px 20px;
+        margin: 30px auto;
+    }
+
+    .account form {
+        max-width: 450px;
+        padding: 28px;
+    }
+}
+
+
+@media (max-height: 480px) and (orientation: landscape) {
+    .account {
+        padding: 10px 15px;
+        margin: 10px auto;
+    }
+
+    .account form {
+        max-width: 450px;
+        padding: 15px 25px;
+        gap: 10px;
+    }
+
+    .account h1 {
+        font-size: 20px;
+    }
+
+    .account img {
+        width: 85px;
+        height: 85px;
+    }
+
+    .account input {
+        padding: 9px 12px;
+    }
+
+    .account button {
+        padding: 10px;
+    }
+}
+
+
+@media (min-width: 481px) and (max-width: 900px) and (min-height: 481px) and (orientation: landscape) {
+    .account {
+        padding: 15px 20px;
+        margin: 15px auto;
+    }
+
+    .account form {
+        max-width: 480px;
+        padding: 22px;
+        gap: 12px;
+    }
+
+    .account img {
+        width: 110px;
+        height: 110px;
+    }
+}

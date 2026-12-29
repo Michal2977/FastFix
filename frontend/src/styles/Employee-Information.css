@@ -1,0 +1,308 @@
+.employe-inf {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 550px;
+    margin: 100px auto;
+    padding: 30px;
+    background-color: #172438;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    box-sizing: border-box;
+}
+
+.employe-inf h1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin: 0 0 10px;
+    color: #E2E8F0;
+    font-size: 25px;
+    text-align: center;
+}
+
+.employe-inf h1 svg {
+    color: #3B82F6;
+    width: 28px;
+    height: 28px;
+}
+
+
+.employe-inf > img {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 3px solid #3B82F6;
+    margin-bottom: 10px;
+}
+
+
+.employe-inf > input,
+.account-terminated input {
+    width: 100%;
+    padding: 13px 15px;
+    background-color: #0B1120;
+    color: #CBD5E1;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    outline: none;
+    box-sizing: border-box;
+    font-size: 15px;
+    text-align: center;
+    cursor: default;
+}
+
+.employe-inf > input::placeholder {
+    color: #64748B;
+}
+
+
+
+.account-active {
+    width: 100%;
+    padding: 13px;
+    margin: 0;
+    background-color: #064E3B;
+    color: #6EE7B7;
+    border: 1px solid #059669;
+    border-radius: 7px;
+    font-weight: 600;
+    text-align: center;
+    box-sizing: border-box;
+}
+
+.account-terminated {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 15px;
+    background-color: #451A1A;
+    border: 1px solid #991B1B;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.account-terminated p {
+    margin: 0;
+    color: #FCA5A5;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.account-terminated input {
+    border-color: #7F1D1D;
+    color: #FECACA;
+}
+
+
+
+.employe-inf form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.employe-inf textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px;
+    resize: vertical;
+    background-color: #0B1120;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    outline: none;
+    box-sizing: border-box;
+    font-size: 14px;
+    text-align: center;
+}
+
+.employe-inf textarea:focus {
+    border-color: #3B82F6;
+}
+
+.employe-inf textarea::placeholder {
+    color: #94A3B8;
+    text-align: center;
+}
+
+
+.employe-inf button {
+    width: 100%;
+    padding: 13px;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+
+.employe-inf .terminate {
+    background-color: #DC2626;
+}
+
+.employe-inf .terminate:hover {
+    background-color: #B91C1C;
+}
+
+
+.employe-inf .recover {
+    background-color: #059669;
+}
+
+.employe-inf .recover:hover {
+    background-color: #047857;
+}
+
+
+.employe-inf select {
+    width: 100%;
+    padding: 13px;
+    background-color: #0B1120;
+    color: #E2E8F0;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    outline: none;
+    cursor: pointer;
+    font-size: 14px;
+    text-align: center;
+}
+
+.employe-inf select:focus {
+    border-color: #3B82F6;
+}
+
+@media (max-width: 480px) and (orientation: portrait) {
+    .employe-inf {
+        width: calc(100% - 24px);
+        margin: 20px auto;
+        padding: 20px 15px;
+        gap: 13px;
+    }
+
+    .employe-inf h1 {
+        font-size: 20px;
+    }
+
+    .employe-inf h1 svg {
+        width: 23px;
+        height: 23px;
+    }
+
+    .employe-inf > img {
+        width: 110px;
+        height: 110px;
+    }
+
+    .employe-inf > input,
+    .account-terminated input {
+        padding: 11px;
+        font-size: 14px;
+    }
+
+    .employe-inf textarea {
+        min-height: 85px;
+        font-size: 13px;
+    }
+
+    .employe-inf button,
+    .employe-inf select {
+        padding: 11px;
+        font-size: 14px;
+    }
+
+    .account-terminated {
+        padding: 12px;
+    }
+}
+
+@media (min-width: 481px) and (max-width: 767px) and (orientation: portrait) {
+    .employe-inf {
+        width: calc(100% - 40px);
+        max-width: 500px;
+        margin: 30px auto;
+        padding: 25px;
+    }
+
+    .employe-inf > img {
+        width: 125px;
+        height: 125px;
+    }
+}
+
+
+@media (max-height: 480px) and (orientation: landscape) {
+    .employe-inf {
+        width: calc(100% - 30px);
+        max-width: 500px;
+        margin: 10px auto;
+        padding: 15px 20px;
+        gap: 10px;
+    }
+
+    .employe-inf h1 {
+        font-size: 19px;
+        margin: 0;
+    }
+
+    .employe-inf h1 svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .employe-inf > img {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 0;
+    }
+
+    .employe-inf > input,
+    .account-terminated input {
+        padding: 9px;
+        font-size: 13px;
+    }
+
+    .employe-inf textarea {
+        min-height: 65px;
+        padding: 9px;
+    }
+
+    .employe-inf button,
+    .employe-inf select {
+        padding: 9px;
+        font-size: 13px;
+    }
+
+    .account-terminated {
+        padding: 10px;
+        gap: 8px;
+    }
+}
+
+@media (min-width: 481px) and (max-width: 900px) and (min-height: 481px) and (orientation: landscape) {
+    .employe-inf {
+        width: calc(100% - 40px);
+        max-width: 520px;
+        margin: 15px auto;
+        padding: 22px;
+        gap: 12px;
+    }
+
+    .employe-inf > img {
+        width: 105px;
+        height: 105px;
+    }
+}

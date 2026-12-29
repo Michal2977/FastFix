@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { API_URL } from "../../config";
+import { LockKeyhole } from "lucide-react";
+import "../styles/Reset-Password.css";
 
 
 function ResetPassword(){
@@ -73,19 +75,27 @@ function ResetPassword(){
     }
     return(
         <div>
+        <div className="information-success">
         {successMessage && (
-         <h1>{successMessage}</h1>
+            <h1>{successMessage}</h1>
         )}
-         {failedMessage && (
-         <h1>{failedMessage}</h1>
+          </div>
+          <div className="information-failed">
+        {failedMessage && (
+            <h1>{failedMessage}</h1>
         )}
-
+        </div>
+<div className="reset-container">
         <form onSubmit={changePassword}>
+        <div className="reset-header">
+        <LockKeyhole size={32} />
+        <h1>Reset Password</h1>
+        <p>Enter your new password to secure your account.</p>
+        </div>
         <input type="password" placeholder="new Password" value={password} onChange={(e) => setPassword(e.target.value)} required/>
-        <br/>
-        <button type="submit" className="btn btn-success">Reset Password</button>
+        <button type="submit" >Reset Password</button>
         </form>
-
+</div>
         </div>
     )
 }
