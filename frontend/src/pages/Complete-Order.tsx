@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { API_URL } from "../../config";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import {  useNavigate, useParams } from "react-router-dom";
 import { Package, Search } from "lucide-react";
 import "../styles/Complete-Orders.css";
 
@@ -77,15 +77,18 @@ function CompletedOrder(){
             const csrfToken = getCsrfToken();
             const formData = new FormData();
 
-            
-            formData.append("request",new Blob([JSON.stringify({
-            materialUsedDto : completeOrder.map((item : any) => ({
-                ...item,
-                technicianNote : technicianNote
-            }))
-            })],{
-                type : "application/json"
-            }));
+formData.append("request", new Blob([JSON.stringify({
+    materialUsedDto: completeOrder.map((item: any) => ({
+        ...item,
+        technicianNote: technicianNote,
+        materialsDto: {
+            ...item.materialsDto,
+            deleted: false
+        }
+    }))
+})], {
+    type: "application/json"
+}));
 
             const response = await fetch(`${API_URL}/api/complete-order/${id}`,{
                 credentials : "include",
@@ -99,9 +102,6 @@ function CompletedOrder(){
                 return;
             }
 
-        
-      
-
             const text = await response.json();
 
                 if(response.status === 404){
@@ -114,7 +114,7 @@ function CompletedOrder(){
                 setSuccessMessage(text.message);
                 setTimeout(() => {
                     setSuccessMessage("");
-                    window.location.reload();
+                    navigate("/dashboard/in-progress-orders");
                 },3000)
             }
 
@@ -126,12 +126,16 @@ function CompletedOrder(){
   
     return(
         <div>
+        <div className="information-success">
         {successMessage && (
             <h1>{successMessage}</h1>
         )}
+          </div>
+          <div className="information-failed">
         {failedMessage && (
             <h1>{failedMessage}</h1>
         )}
+        </div>
             {loading ? <p className="dash-loading">Loading....</p> : material ? (
           <>   
 
@@ -177,11 +181,11 @@ function CompletedOrder(){
     {material?.map((materials : any) => (
     <tr key={materials?.id} onClick={() => navigate(`/dashboard/all-materials/details/${materials.id}`)}>
       <td>
-        <img src={material?.picture ? `data:${material.pictureContentType};base64,${material.picture}` : "/no_image.png"}
+        <img src={materials?.picture ? `data:${materials.pictureContentType};base64,${materials.picture}` : "/no_image.png"}
         width={"70px"} height={"70px"} alt="No Image"/>
         </td>  
       <td>{materials?.name}</td>
-    <td>{materials?.amount} {material?.materialUnit}</td>
+    <td>{materials?.amount} {materials?.materialUnit}</td>
       <td> {materials?.packageSize} {materials?.packageUnit}</td>
       <td>  {materials?.price} {materials?.currency}</td>
       <td>
@@ -242,7 +246,7 @@ function CompletedOrder(){
         ))}
                     <textarea  value={technicianNote} required minLength={20} maxLength={1000}
                     onChange={(e) => setTechnicianNote(e.target.value)} placeholder="Technician Note"></textarea>
-                        <button  type="submit">Complete Order</button>
+                    <button  type="submit">Complete Order</button>
         </form>
     
 </section>

@@ -303,10 +303,6 @@ public class DeviceIntakeImpl implements DeviceIntakeService {
             emailService.completeOrderNotificationEmail(user,deviceIntake.getCustomer().getCustomerFirstName(),
                     deviceIntake.getCustomer().getCustomerEmail(),pdf,invoice.getId());
         }
-
-
-
-
         deviceIntake.setDeviceStatus(DeviceStatus.COMPLETED);
         materialUsedRepository.saveAll(materialUsedList);
         return materialUsedList.stream().map(MaterialsUsedMapper:: materialUsedDto).toList();
