@@ -48,7 +48,7 @@ function MaterialDelivery(){
             {loading ? <p className="dash-loading">Loading...</p> : deliveryHistory ? (
                 <>
         <div className="orders-container">
-            <h1><Truck size={15}/>Closed Orders</h1>
+            <h1><Truck size={15}/>Material Delivery History</h1>
              <div className="searchBar">
             <form  role="search" onSubmit={(e) => {e.preventDefault();setPage(0);
                 setSearch(prev => prev.trim());
