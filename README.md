@@ -130,6 +130,28 @@ Create a `.env` file in the project root with the required environment variables
 bash
 docker compose up -d --build
 
+### Configuration
+
+Create a `.env` file in the project root and configure the required environment variables:
+
+- `MYSQL_DATABASE`
+- `MYSQL_USER`
+- `MYSQL_PASSWORD`
+- `MYSQL_ROOT_PASSWORD`
+- `DB_URL`
+- `DB_username`
+- `DB_password`
+- `JWT_SECRET`
+- `ADMIN_FIRST_NAME`
+- `ADMIN_LAST_NAME`
+- `ADMIN_EMAIL`
+- `ADMIN_PASSWORD`
+- `TURNSTILE_SITE`
+- `TURNSTILE_SECRET`
+- `FRONTEND_URL`
+- `MAIL_USERNAME`
+- `MAIL_PASSWORD
+
 ## About the Project
 
 FastFix was developed as an independent full-stack project to practice backend and frontend development, 
