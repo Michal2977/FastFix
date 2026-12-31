@@ -1,0 +1,21 @@
+# Git
+.git
+
+# IDE
+.idea
+.vscode
+
+# Java / Maven
+target
+
+# Frontend
+node_modules
+dist
+
+# Logs
+*.log
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.exampl

@@ -33,7 +33,7 @@ public class SecurityConfiguration {
         source.setAllowedMethods(List.of("*"));
         source.setAllowedHeaders(List.of("Content-Type","X-XSRF-TOKEN"));
         source.setExposedHeaders(List.of("Set-Cookie"));
-        source.setAllowedOrigins(List.of("http://localhost:5173"));
+        source.setAllowedOrigins(List.of("http://localhost:5173","http://localhost:8081"));
         source.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource corsConfigurationSource = new UrlBasedCorsConfigurationSource();

@@ -120,54 +120,15 @@ allowing different employees to perform operations according to their assigned p
 ## Running the Application
 
 ### Prerequisites
+- Docker Desktop or Docker Engine
+- Docker Compose
 
-- Java 17 or newer
-- Node.js
-- npm
-- MySQL
-- Maven
+### Configuration
+Create a `.env` file in the project root with the required environment variables.
 
-### Backend
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/Michal2977/FastFix.git
-   ```
-
-2. Open the project in IntelliJ IDEA.
-
-3. Create a MySQL database.
-
-4. Configure the database connection in `application.properties`.
-
-5. Configure the required application settings and credentials.
-
-6. Run the Spring Boot application.
-
-### Frontend
-
-1. Open a terminal.
-
-2. Navigate to the frontend directory:
-
-   ```bash
-   cd frontend
-   ```
-
-3. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-4. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-5. Open the local URL displayed in the terminal.
+### Run Application
+bash
+docker compose up -d --build
 
 ## About the Project
 
